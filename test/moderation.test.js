@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const sharp = require('sharp');
-const { isValidWebp, isDecodableWebp, containsLink, getProtectionStatus } = require('../moderation');
+const { isValidWebp, isDecodableWebp, containsLink, getProtectionStatus, containsProfanity } = require('../moderation');
 
 function makeWebp() {
   const chunkData = Buffer.alloc(10, 0);
@@ -70,4 +70,20 @@ test('decodes a genuine WebP image successfully', async () => {
 
 test('rejects oversized sticker buffers before decoding', async () => {
   assert.equal(await isDecodableWebp(Buffer.alloc(2 * 1024 * 1024 + 1)), false);
+});
+
+test('detects common Persian and English profanity as whole words', () => {
+  assert.equal(containsProfanity('این یک آدم احمق است'), true);
+  assert.equal(containsProfanity('YOU ARE STUPID!'), true);
+  assert.equal(containsProfanity('یک پیام کاملاً معمولی'), false);
+});
+
+test('normalizes Arabic letter variants and zero-width characters', () => {
+  assert.equal(containsProfanity('بی‌ شُعور'), true);
+  assert.equal(containsProfanity('متن عادی'), false);
+});
+
+test('supports custom multi-word blocked phrases without partial-word matches', () => {
+  assert.equal(containsProfanity('این عبارت بد است', ['عبارت بد']), true);
+  assert.equal(containsProfanity('احمقانه نیست', ['احمق']), false);
 });

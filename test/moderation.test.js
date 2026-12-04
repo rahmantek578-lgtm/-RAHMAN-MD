@@ -2,7 +2,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { isValidWebp, containsLink, getProtectionStatus } = require('../moderation');
+const sharp = require('sharp');
+const { isValidWebp, isDecodableWebp, containsLink, getProtectionStatus } = require('../moderation');
 
 function makeWebp() {
   const chunkData = Buffer.alloc(10, 0);
@@ -52,4 +53,17 @@ test('returns a safe default protection status for a new group', () => {
     assert.equal(status[key], false);
   }
   assert.deepEqual(status.blockedWords, []);
+});
+
+test('rejects a structurally valid WebP container with invalid image payload', async () => {
+  assert.equal(isValidWebp(makeWebp()), true);
+  assert.equal(await isDecodableWebp(makeWebp()), false);
+});
+
+test('decodes a genuine WebP image successfully', async () => {
+  const image = await sharp({
+    create: { width: 2, height: 2, channels: 3, background: { r: 10, g: 20, b: 30 } }
+  }).webp().toBuffer();
+  assert.equal(isValidWebp(image), true);
+  assert.equal(await isDecodableWebp(image), true);
 });

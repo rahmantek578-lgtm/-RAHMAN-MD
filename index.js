@@ -66,7 +66,7 @@ function startHealthServer() {
     createSession: (phone, owner) => sessionManager.create(
       phone, owner,
       (message, session) => sessionContext.run(session, () => handleMessage(message)),
-      (sessionSocket, update, session) => sessionContext.run(session, () => moderation.handleParticipantsUpdate(sessionSocket, update)),
+      (sessionSocket, update, session) => sessionContext.run(session, () => moderation.handleParticipantsUpdate(sessionSocket, update, session.id)),
       logger
     )
   });
@@ -201,7 +201,7 @@ async function handleMessage(message) {
   const senderJid = message.key.participant || jid;
   const owner = isOwner(senderJid);
   const moderationResult = await moderation.inspect({
-    socket: getCurrentSocket(), message, body, isOwner: owner, downloadMediaMessage: downloadMediaMessageFn
+    socket: getCurrentSocket(), message, body, isOwner: owner, downloadMediaMessage: downloadMediaMessageFn, scopeId: getContext()?.id || 'default'
   });
   if (moderationResult.blocked) return;
 
@@ -427,7 +427,7 @@ async function handleMessage(message) {
     if (!jid.endsWith('@g.us')) {
       return sendText(jid, 'این دستور فقط در گروه کار می‌کند. / Groups only.', message);
     }
-    const state = moderation.getProtectionStatus(jid);
+    const state = moderation.getProtectionStatus(jid, getContext()?.id || 'default');
     const labels = [
       ['antilink', 'ضدلینک / Anti-link'],
       ['antispam', 'ضداسپم / Anti-spam'],
@@ -462,7 +462,7 @@ async function handleMessage(message) {
         message
       );
     }
-    await moderation.setProtection(jid, command, setting === 'on');
+    await moderation.setProtection(jid, command, setting === 'on', getContext()?.id || 'default');
     const labels = {
       antilink: 'ضدلینک / Anti-link', antispam: 'ضداسپم / Anti-spam',
       welcome: 'خوش‌آمدگویی / Welcome', goodbye: 'خداحافظی / Goodbye',
@@ -488,11 +488,11 @@ async function handleMessage(message) {
       return sendText(jid, 'روش استفاده: .filterword add کلمه | remove کلمه | list\nUsage: .filterword add word | remove word | list', message);
     }
     if (action === 'list') {
-      const words = moderation.getSettings(jid).blockedWords;
+      const words = moderation.getSettings(jid, getContext()?.id || 'default').blockedWords;
       return sendText(jid, words.length ? '📚 کلمات فیلترشده: ' + words.join('، ') : 'فهرست خالی است. / The filter list is empty.', message);
     }
     if (!word) return sendText(jid, 'یک کلمه بنویس. / Provide a word.', message);
-    const words = await moderation.updateBlockedWord(jid, word, action);
+    const words = await moderation.updateBlockedWord(jid, word, action, getContext()?.id || 'default');
     return sendText(jid, (action === 'add' ? '✅ به فیلتر اضافه شد. / Added to filter.' : '✅ از فیلتر حذف شد. / Removed from filter.') + '\nتعداد کلمات: ' + words.length, message);
   }
 

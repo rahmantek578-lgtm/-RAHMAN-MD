@@ -84,7 +84,7 @@ function startHealthServer() {
       res.writeHead(404, { 'content-type': 'application/json; charset=utf-8' });
       return res.end(JSON.stringify({ error: 'Not found' }));
     }
-    const online = Boolean(socket && socket.user);
+    const online = Boolean((socket && socket.user) || sessionManager.list().some(item => item.status === 'online'));
     res.writeHead(online ? 200 : 503, { 'content-type': 'application/json; charset=utf-8' });
     res.end(JSON.stringify({ status: online ? 'online' : 'starting', bot: config.botName, mode: currentMode }));
   });
@@ -629,7 +629,8 @@ storage.checkRuntimeStorage({
   );
   currentMode = savedBotSettings.mode;
   logger.info({ mode: currentMode }, 'Saved bot settings loaded.');
-  return startBot();
+  if (config.phoneNumber || process.env.LEGACY_SESSION_ENABLED === 'true') return startBot();
+  logger.info('Multi-account pairing portal ready; legacy single-session mode is disabled.');
 }).catch(error => {
   logger.error({ error }, 'Bot startup failed');
   process.exitCode = 1;

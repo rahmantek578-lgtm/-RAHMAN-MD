@@ -61,9 +61,14 @@ async function loadSettings() {
   }
 }
 
-function getSettings(groupJid) {
-  if (!settings.has(groupJid)) settings.set(groupJid, { ...DEFAULTS, blockedWords: [] });
-  return settings.get(groupJid);
+function settingsKey(groupJid, scopeId = 'default') {
+  return scopeId && scopeId !== 'default' ? String(scopeId) + '::' + groupJid : groupJid;
+}
+
+function getSettings(groupJid, scopeId = 'default') {
+  const key = settingsKey(groupJid, scopeId);
+  if (!settings.has(key)) settings.set(key, { ...DEFAULTS, blockedWords: [] });
+  return settings.get(key);
 }
 
 function saveSettings() {
@@ -77,16 +82,16 @@ function saveSettings() {
   return saveQueue;
 }
 
-async function setProtection(groupJid, name, enabled) {
+async function setProtection(groupJid, name, enabled, scopeId = 'default') {
   if (!Object.hasOwn(DEFAULTS, name) || name === 'blockedWords') throw new Error('Unknown group setting');
-  getSettings(groupJid)[name] = Boolean(enabled);
+  getSettings(groupJid, scopeId)[name] = Boolean(enabled);
   await saveSettings();
 }
 
-async function updateBlockedWord(groupJid, word, action = 'add') {
+async function updateBlockedWord(groupJid, word, action = 'add', scopeId = 'default') {
   const clean = String(word || '').trim().toLocaleLowerCase().slice(0, 60);
   if (!clean || clean.length < 2) throw new Error('Word must contain at least 2 characters');
-  const list = getSettings(groupJid).blockedWords;
+  const list = getSettings(groupJid, scopeId).blockedWords;
   if (action === 'add') {
     if (!list.includes(clean)) list.push(clean);
   } else if (action === 'remove') {
@@ -97,8 +102,8 @@ async function updateBlockedWord(groupJid, word, action = 'add') {
   return list;
 }
 
-function getProtectionStatus(groupJid) {
-  const state = getSettings(groupJid);
+function getProtectionStatus(groupJid, scopeId = 'default') {
+  const state = getSettings(groupJid, scopeId);
   return {
     antilink: Boolean(state.antilink),
     antispam: Boolean(state.antispam),
@@ -187,10 +192,10 @@ async function isDecodableWebp(buffer) {
   }
 }
 
-async function inspect({ socket, message, body, isOwner, downloadMediaMessage }) {
+async function inspect({ socket, message, body, isOwner, downloadMediaMessage, scopeId = 'default' }) {
   const groupJid = message.key.remoteJid;
   if (!groupJid || !groupJid.endsWith('@g.us')) return { blocked: false };
-  const state = getSettings(groupJid);
+  const state = getSettings(groupJid, scopeId);
   const active = Object.keys(DEFAULTS).some(key => key !== 'blockedWords' && state[key]) ||
     state.blockedWords.length > 0;
   if (!active || isOwner) return { blocked: false };
@@ -239,7 +244,7 @@ async function inspect({ socket, message, body, isOwner, downloadMediaMessage })
 
   if (state.antispam || state.antiflood) {
     const now = Date.now();
-    const key = groupJid + ':' + senderJid;
+    const key = scopeId + ':' + groupJid + ':' + senderJid;
     const recent = (recentMessages.get(key) || []).filter(time => now - time < 10000);
     recent.push(now);
     recentMessages.set(key, recent);
@@ -268,8 +273,8 @@ async function inspect({ socket, message, body, isOwner, downloadMediaMessage })
   return { blocked: false };
 }
 
-async function handleParticipantsUpdate(socket, update) {
-  const state = getSettings(update.id);
+async function handleParticipantsUpdate(socket, update, scopeId = 'default') {
+  const state = getSettings(update.id, scopeId);
   const action = String(update.action || '').toLowerCase();
   if (action !== 'add' && action !== 'remove') return;
   const enabled = action === 'add' ? state.welcome : state.goodbye;

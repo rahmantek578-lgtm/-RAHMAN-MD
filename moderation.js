@@ -85,9 +85,31 @@ async function reject(socket, message, text, reason) {
 }
 
 function isValidWebp(buffer) {
-  return Buffer.isBuffer(buffer) && buffer.length > 16 &&
-    buffer.toString('ascii', 0, 4) === 'RIFF' &&
-    buffer.toString('ascii', 8, 12) === 'WEBP';
+  if (!Buffer.isBuffer(buffer) || buffer.length < 30) return false;
+  if (buffer.toString('ascii', 0, 4) !== 'RIFF' ||
+      buffer.toString('ascii', 8, 12) !== 'WEBP') return false;
+
+  // RIFF stores the file size minus the first 8 bytes.
+  const declaredSize = buffer.readUInt32LE(4);
+  if (declaredSize !== buffer.length - 8) return false;
+
+  // Validate the complete WebP chunk table, including padding bytes.
+  let offset = 12;
+  let hasImagePayload = false;
+  while (offset < buffer.length) {
+    if (offset + 8 > buffer.length) return false;
+    const chunkType = buffer.toString('ascii', offset, offset + 4);
+    const chunkSize = buffer.readUInt32LE(offset + 4);
+    const dataStart = offset + 8;
+    const dataEnd = dataStart + chunkSize;
+    const paddedEnd = dataEnd + (chunkSize % 2);
+    if (dataEnd > buffer.length || paddedEnd > buffer.length) return false;
+    if (['VP8 ', 'VP8L', 'VP8X', 'ANMF'].includes(chunkType) && chunkSize > 0) {
+      hasImagePayload = true;
+    }
+    offset = paddedEnd;
+  }
+  return offset === buffer.length && hasImagePayload;
 }
 
 async function inspect({ socket, message, body, isOwner, downloadMediaMessage }) {

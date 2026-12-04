@@ -75,6 +75,7 @@ async function connect(session) {
   const authDir = path.join(ROOT, session.id);
   await fs.mkdir(authDir, { recursive: true, mode: 0o700 });
   const auth = await useMultiFileAuthState(authDir);
+  session.auth = auth;
   const versionInfo = await fetchLatestBaileysVersion();
   const socket = makeWASocket({
     version: versionInfo.version, auth: auth.state,
@@ -163,6 +164,14 @@ async function remove(id) {
 function list() { return [...sessions.values()].map(publicSession); }
 function get(id) { const s = sessions.get(id); return s ? publicSession(s) : null; }
 function getSession(id) { return sessions.get(id) || null; }
+async function setMode(id, mode) {
+  if (!['public', 'private'].includes(mode)) throw new Error('Invalid mode');
+  const session = sessions.get(id);
+  if (!session) throw new Error('Session not found');
+  session.mode = mode;
+  await persist();
+  return mode;
+}
 function getMaxSessions() { return MAX_SESSIONS; }
 
 async function closeAll() {
@@ -173,4 +182,4 @@ async function closeAll() {
   }
 }
 
-module.exports = { load, create, remove, list, get, getSession, getMaxSessions, closeAll };
+module.exports = { load, create, remove, list, get, getSession, setMode, getMaxSessions, closeAll };

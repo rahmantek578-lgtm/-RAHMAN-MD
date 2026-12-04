@@ -17,7 +17,14 @@ Commands use the dot prefix:
 | Command | Description |
 | --- | --- |
 | `.menu` | Show the bilingual menu |
-| `.ping` | Check bot response |\n| `.runtime` | Show process uptime |\n| `.sticker` | Create a sticker from a replied-to image or video |\n| `.del` | Delete a replied-to message |\n| `.runtime` | Show process uptime |\n| `.sticker` | Create a sticker from a replied-to image or video |\n| `.del` | Delete a replied-to message (subject to WhatsApp permissions) |
+| `.ping` | Check bot response |
+| `.runtime` | Show process uptime |
+| `.sticker` | Create a sticker from a replied-to image or video |
+| `.del` | Delete a replied-to message (subject to WhatsApp permissions) |
+| `.antilink on/off` | Toggle link filtering |
+| `.antispam on/off` | Toggle anti-spam |
+| `.welcome on/off` | Toggle join greetings |
+| `.goodbye on/off` | Toggle leave messages |
 | `.owner` | Show configured owner |
 | `.mode public` | Allow commands from everyone |
 | `.mode private` | Restrict commands to the owner |
@@ -84,3 +91,5 @@ Only group admins or the configured owner can change these settings. The bot mus
 - `.antispam on|off` — enable or disable rapid-message filtering.
 
 These settings are stored in `data/group-settings.json`. The host must provide persistent writable storage if settings should survive redeploys.
+
+Bot public/private mode is stored in `data/bot-settings.json` and restored at startup when the host has persistent storage.

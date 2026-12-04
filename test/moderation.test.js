@@ -67,3 +67,7 @@ test('decodes a genuine WebP image successfully', async () => {
   assert.equal(isValidWebp(image), true);
   assert.equal(await isDecodableWebp(image), true);
 });
+
+test('rejects oversized sticker buffers before decoding', async () => {
+  assert.equal(await isDecodableWebp(Buffer.alloc(2 * 1024 * 1024 + 1)), false);
+});

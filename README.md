@@ -1,34 +1,64 @@
 # RAHMAN-MD
 
-**RAHMAN-MD** is an independent bilingual WhatsApp bot project (فارسی | English), created for the RAHMAN brand.
+**RAHMAN-MD** is an independent WhatsApp bot project with Persian and English replies (فارسی | English).
 
-## Starter features
-- WhatsApp multi-device login using a pairing code or QR.
-- Bilingual command replies.
-- .menu, .ping, .owner and owner-only .mode commands.
-- Public/private command access.
-- HTTP health endpoint at /health.
+## Working in this starter build
 
-This is the first stable foundation. Advanced group tools, AI, media downloads, multi-user pairing and a web dashboard are not included yet.
+- WhatsApp connection using a pairing code or QR code.
+- Bilingual menu, ping, owner information, and public/private mode.
+- Group information and invite link.
+- Group admin actions: kick, promote, demote.
+- Group message controls: mute (admins only) and unmute.
+- Mention all group members with tagall.
+- HTTP health endpoint at `/health`.
+
+Commands use the dot prefix:
+
+| Command | Description |
+| --- | --- |
+| `.menu` | Show the bilingual menu |
+| `.ping` | Check bot response |
+| `.owner` | Show configured owner |
+| `.mode public` | Allow commands from everyone |
+| `.mode private` | Restrict commands to the owner |
+| `.kick @user` | Remove a mentioned group member |
+| `.promote @user` | Promote a mentioned member |
+| `.demote @user` | Remove a member's admin role |
+| `.mute` | Restrict group messages to admins |
+| `.unmute` | Allow all members to message |
+| `.tagall` | Mention group members |
+| `.link` | Show the group invite link |
+| `.ginfo` | Show group information |
+
+Group management commands require the sender to be a group admin (or the configured bot owner), and the bot must be a group admin for actions that change group settings or membership.
+
+## Not implemented yet
+
+AI provider commands (GPT, Gemini, DeepSeek, Claude, Grok), stickers, background removal, media downloads, anti-link, anti-spam, multi-user pairing, and a web dashboard are not active in this build. They must be implemented and connected to legitimate services before they are advertised as working.
 
 ## Setup
-1. Install Node.js 20 or newer.
-2. Run npm install.
-3. Copy .env.example to .env and fill in your settings.
-4. Run npm start.
 
-For pairing-code login, set PHONE_NUMBER to the full international number using digits only, without +, spaces or dashes. Keep the generated pairing code private and enter it only in WhatsApp's linked-devices screen. Never publish session files or environment values.
+1. Install Node.js 20 or newer.
+2. Run `npm install`.
+3. Copy `.env.example` to `.env` and fill in the values.
+4. Run `npm start`.
+
+For pairing-code login, set `PHONE_NUMBER` to the full international phone number using digits only, without `+`, spaces, or dashes. The generated code appears in the server logs. Keep it private and enter it only in the account owner's WhatsApp Linked devices screen. Never publish session files or environment values.
+
+Run `npm run check` to perform JavaScript syntax checks.
 
 ## Environment
-- OWNER_NUMBER: owner number, digits only.
-- OWNER_NAME: owner display name (default RAHMAN).
-- PHONE_NUMBER: number used for pairing-code login; leave empty for QR login.
-- PREFIX: command prefix (default .).
-- MODE: private or public (default private).
-- PORT: health server port (default 3000).
-- SESSION_DIR: session folder (default session).
 
-## Hosting note
-Session credentials are stored in SESSION_DIR. Temporary host storage may erase them after restart or redeploy; use a persistent private volume. Never commit .env or session data. WhatsApp automation relies on an unofficial client library and may be affected by platform changes or account restrictions. Use responsibly.
+- `OWNER_NUMBER`: owner number, digits only.
+- `OWNER_NAME`: owner display name (default: RAHMAN).
+- `PHONE_NUMBER`: number used for pairing-code login; leave empty for QR login.
+- `PREFIX`: command prefix (default: `.`).
+- `MODE`: `private` or `public` (default: `private`).
+- `PORT`: health server port (default: `3000`).
+- `SESSION_DIR`: private session folder (default: `session`).
 
-This repository is an independent implementation and does not include obfuscated source from other bots.
+## Hosting and security
+
+Session credentials are stored in `SESSION_DIR`. A temporary host may erase them after restart or redeploy; use private persistent storage. Never commit `.env` or session data. Do not expose pairing codes or session files to other people.
+
+This project uses an unofficial WhatsApp client library. Platform changes may interrupt connections or cause account restrictions. Use only with an account you own or are authorized to connect. This project is an independent implementation and does not contain another bot's private or obfuscated source.

@@ -9,6 +9,7 @@ const botSettings = require('./bot-settings');
 const extraCommands = require('./extra-commands');
 const { createAdminPanel } = require('./admin-panel');
 const mediaTools = require('./media-tools');
+const storage = require('./storage');
 
 
 const logger = pino({ level: process.env.LOG_LEVEL || 'info' });
@@ -583,7 +584,13 @@ async function startBot() {
 
 if (config.adminToken.length < 32) logger.warn('ADMIN_TOKEN is missing or shorter than 32 characters; admin API is disabled.');
 startHealthServer();
-Promise.all([moderation.loadSettings(), botSettings.load()]).then(([_, savedBotSettings]) => {
+storage.checkRuntimeStorage({
+  sessionDir: config.sessionDir,
+  settingsFile: process.env.SETTINGS_FILE || 'data/group-settings.json',
+  botSettingsFile: process.env.BOT_SETTINGS_FILE || 'data/bot-settings.json'
+}).then(async checked => {
+  logger.info({ storage: checked.map(item => ({ path: item.path, writable: item.writable })) }, 'Runtime storage preflight passed.');
+  const [, savedBotSettings] = await Promise.all([moderation.loadSettings(), botSettings.load()]);
   currentMode = savedBotSettings.mode;
   logger.info({ mode: currentMode }, 'Saved bot settings loaded.');
   return startBot();

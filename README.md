@@ -34,7 +34,7 @@ Group management commands require the sender to be a group admin (or the configu
 
 ## Not implemented yet
 
-AI provider commands (GPT, Gemini, DeepSeek, Claude, Grok), stickers, background removal, media downloads, anti-link, anti-spam, multi-user pairing, and a web dashboard are not active in this build. They must be implemented and connected to legitimate services before they are advertised as working.
+AI chat commands are wired through one configurable OpenAI-compatible provider. Set AI_BASE_URL, AI_API_KEY and AI_MODEL in the host's private environment settings. The .ai, .gpt, .chatgpt, .gemini, .deepseek, .claude and .grok commands are aliases to that single configured model; they do not switch providers or guarantee access to those brands. Stickers, background removal, media downloads, anti-link, anti-spam, multi-user pairing and a web dashboard are not active yet.
 
 ## Setup
 

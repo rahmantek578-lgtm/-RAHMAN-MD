@@ -9,6 +9,40 @@ const recentMessages = new Map();
 const settingsFile = path.resolve(process.env.SETTINGS_FILE || 'data/group-settings.json');
 let saveQueue = Promise.resolve();
 
+const BUILTIN_PROFANITY = [
+  'احمق', 'بی شعور', 'بیشعور', 'عوضی', 'نفهم', 'خرفت', 'آشغال',
+  'idiot', 'stupid', 'moron', 'asshole', 'bastard', 'fuck', 'shit', 'bitch'
+];
+
+function normalizeWords(value) {
+  return String(value || '')
+    .normalize('NFKC')
+    .toLocaleLowerCase()
+    .replace(/[يى]/g, 'ی')
+    .replace(/ك/g, 'ک')
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+    .replace(/[\u200B-\u200D\uFEFF]/g, ' ')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim()
+    .replace(/\\s+/g, ' ');
+}
+
+function containsProfanity(text, customWords = []) {
+  const normalized = ' ' + normalizeWords(text) + ' ';
+  const tokens = new Set(normalized.trim().split(' ').filter(Boolean));
+  const builtInMatch = BUILTIN_PROFANITY.some(word => {
+    const normalizedWord = normalizeWords(word);
+    return normalizedWord.includes(' ')
+      ? normalized.includes(' ' + normalizedWord + ' ')
+      : tokens.has(normalizedWord);
+  });
+  if (builtInMatch) return true;
+  return customWords.some(word => {
+    const normalizedWord = normalizeWords(word);
+    return normalizedWord && normalized.includes(' ' + normalizedWord + ' ');
+  });
+}
+
 const DEFAULTS = {
   antilink: false, antispam: false, welcome: false, goodbye: false,
   antistickerbroken: false, badword: false, antiflood: false,
@@ -168,7 +202,7 @@ async function inspect({ socket, message, body, isOwner, downloadMediaMessage })
   }
 
   const lowerBody = String(body || '').toLocaleLowerCase();
-  if (state.badword && state.blockedWords.some(word => word && lowerBody.includes(word))) {
+  if (state.badword && containsProfanity(lowerBody, state.blockedWords)) {
     return reject(socket, message,
       '🚫 پیام به دلیل وجود واژه فیلترشده حذف شد.\n🚫 Message removed: it contains a filtered word.',
       'badword');
@@ -243,4 +277,4 @@ async function handleParticipantsUpdate(socket, update) {
   }
 }
 
-module.exports = { inspect, setProtection, updateBlockedWord, getSettings, getProtectionStatus, loadSettings, handleParticipantsUpdate, isValidWebp, isDecodableWebp, containsLink };
+module.exports = { inspect, setProtection, updateBlockedWord, getSettings, getProtectionStatus, loadSettings, handleParticipantsUpdate, isValidWebp, isDecodableWebp, containsLink, containsProfanity, BUILTIN_PROFANITY };

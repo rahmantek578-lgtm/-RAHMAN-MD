@@ -63,7 +63,7 @@ function createAdminPanel({ token, getStatus, setMode, getSessions = () => [], r
       send(200, { sessions: getSessions() });
       return true;
     }
-    const removeMatch = req.url.match(/^\\/admin\\/api\\/sessions\\/([a-f0-9-]{36})$/i);
+    const removeMatch = req.url.match(/^\/admin\/api\/sessions\/([a-f0-9-]{36})$/i);
     if (removeMatch && req.method === 'DELETE') {
       try {
         const removed = await removeSession(removeMatch[1]);

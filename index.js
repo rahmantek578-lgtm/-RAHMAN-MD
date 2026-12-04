@@ -178,7 +178,8 @@ async function handleMessage(message) {
   if (!input.startsWith(config.prefix)) return;
 
   const parts = input.slice(config.prefix.length).trim().split(/\s+/);
-  const command = (parts.shift() || '').toLowerCase();
+  let command = (parts.shift() || '').toLowerCase();
+  if (command === 'antifosh' || command === 'antiprofanity') command = 'badword';
   const args = parts;
   if (!command) return;
 
@@ -349,7 +350,8 @@ async function handleMessage(message) {
       '│ .goodbye on|off — خداحافظی / Goodbye',
       '│ .antistickerbroken on|off — ضد استیکر خراب / Broken sticker guard',
       '│ .protection — وضعیت امنیت گروه / Group security status',
-      '│ .badword on|off — فیلتر کلمات / Word filter',
+      '│ .antifosh on|off — ضد فحش فارسی و انگلیسی / Profanity filter',
+      '│ .badword on|off — فیلتر کلمات / Custom word filter',
       '│ .filterword add|remove|list — مدیریت واژه‌ها / Manage words',
       '│ .antiflood on|off — ضدفلود / Anti-flood',
       '│ .antigif on|off — قفل GIF / GIF lock',
@@ -401,7 +403,7 @@ async function handleMessage(message) {
       ['antispam', 'ضداسپم / Anti-spam'],
       ['antiflood', 'ضدفلود / Anti-flood'],
       ['antistickerbroken', 'ضد استیکر خراب / Broken sticker guard'],
-      ['badword', 'فیلتر کلمات / Word filter'],
+      ['badword', 'ضد فحش و فیلتر کلمات / Profanity & word filter'],
       ['antigif', 'قفل GIF / GIF lock'],
       ['antivideo', 'قفل ویدیو / Video lock'],
       ['welcome', 'خوش‌آمدگویی / Welcome'],
@@ -435,7 +437,7 @@ async function handleMessage(message) {
       antilink: 'ضدلینک / Anti-link', antispam: 'ضداسپم / Anti-spam',
       welcome: 'خوش‌آمدگویی / Welcome', goodbye: 'خداحافظی / Goodbye',
       antistickerbroken: 'ضد استیکر خراب / Broken-sticker protection',
-      badword: 'فیلتر کلمات / Word filter', antiflood: 'ضدفلود / Anti-flood',
+      badword: 'ضد فحش و فیلتر کلمات / Profanity filter', antiflood: 'ضدفلود / Anti-flood',
       antigif: 'قفل GIF / GIF lock', antivideo: 'قفل ویدیو / Video lock'
     };
     const label = labels[command];

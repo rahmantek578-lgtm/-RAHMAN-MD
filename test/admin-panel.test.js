@@ -80,3 +80,27 @@ test('lists and removes multi-account sessions through the authenticated panel',
   assert.equal(deleteRes.statusCode, 200);
   assert.equal(removed, '12345678-1234-1234-1234-123456789abc');
 });
+
+
+test('updates a single account mode without changing other sessions', async () => {
+  const token = 'c'.repeat(40);
+  let changed;
+  const handler = createAdminPanel({
+    token,
+    getStatus: () => ({}),
+    setMode: async () => {},
+    setSessionMode: async (id, mode) => { changed = { id, mode }; }
+  });
+  const req = makeRequest(token);
+  req.url = '/admin/api/sessions/12345678-1234-1234-1234-123456789abc/mode';
+  req.method = 'POST';
+  const res = makeResponse();
+  const { EventEmitter } = require('node:events');
+  const eventReq = Object.assign(new EventEmitter(), req);
+  await handler(eventReq, res);
+  eventReq.emit('data', Buffer.from(JSON.stringify({ mode: 'public' })));
+  eventReq.emit('end');
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(res.statusCode, 200);
+  assert.deepEqual(changed, { id: '12345678-1234-1234-1234-123456789abc', mode: 'public' });
+});

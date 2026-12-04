@@ -131,8 +131,16 @@ function isValidWebp(buffer) {
 
 async function isDecodableWebp(buffer) {
   try {
-    const metadata = await sharp(buffer, { failOn: 'error', limitInputPixels: 40_000_000 }).metadata();
-    return metadata.format === 'webp' && metadata.width > 0 && metadata.height > 0;
+    const decoded = await sharp(buffer, {
+      failOn: 'error',
+      limitInputPixels: 16_000_000,
+      sequentialRead: true
+    }).rotate().raw().toBuffer({ resolveWithObject: true });
+    return decoded.info.format === 'raw' &&
+      decoded.info.width > 0 &&
+      decoded.info.height > 0 &&
+      decoded.info.channels >= 1 &&
+      decoded.data.length > 0;
   } catch {
     return false;
   }

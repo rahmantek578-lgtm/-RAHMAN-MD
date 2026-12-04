@@ -1,0 +1,21 @@
+{
+  "name": "rahman-md",
+  "version": "1.0.0",
+  "description": "Bilingual Persian-English WhatsApp bot",
+  "main": "index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node index.js",
+    "check": "node --check index.js && node --check config.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "author": "RAHMAN",
+  "license": "MIT",
+  "dependencies": {
+    "@whiskeysockets/baileys": "7.0.0-rc.9",
+    "pino": "^9.6.0",
+    "qrcode-terminal": "^0.12.0"
+  }
+}

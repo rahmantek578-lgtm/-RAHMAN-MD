@@ -6,6 +6,7 @@ const config = require('./config');
 const ai = require('./ai');
 const moderation = require('./moderation');
 const botSettings = require('./bot-settings');
+const extraCommands = require('./extra-commands');
 
 
 const logger = pino({ level: process.env.LOG_LEVEL || 'info' });
@@ -371,6 +372,12 @@ async function handleMessage(message) {
   if (groupCommands.includes(command)) {
     return handleGroupCommand(command, message, jid, senderJid, args);
   }
+
+  const extraHandled = await extraCommands.handle({
+    command, args, message, jid, senderJid, socket, config,
+    isOwner: owner, sendText
+  });
+  if (extraHandled) return;
 
   return sendText(
     jid,

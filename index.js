@@ -8,6 +8,7 @@ const moderation = require('./moderation');
 
 
 const logger = pino({ level: process.env.LOG_LEVEL || 'info' });
+const startedAt = Date.now();
 let currentMode = config.mode;
 let socket;
 let pairingRequested = false;
@@ -169,6 +170,37 @@ async function handleMessage(message) {
     return sendText(jid, answer + (aiConfigured ? '\n\n— ' + aiModel : ''), message);
   }
 
+  if (command === 'runtime') {
+    const seconds = Math.floor((Date.now() - startedAt) / 1000);
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const remaining = seconds % 60;
+    return sendText(jid, '⏱ مدت فعالیت / Uptime: ' + hours + 'h ' + minutes + 'm ' + remaining + 's', message);
+  }
+
+  if (command === 'del' || command === 'delete') {
+    const context = message.message.extendedTextMessage?.contextInfo;
+    if (!context?.stanzaId) {
+      return sendText(jid, 'روی پیامی پاسخ بده و سپس .del را بفرست.\nReply to a message, then send .del.', message);
+    }
+    if (jid.endsWith('@g.us')) {
+      const metadata = await socket.groupMetadata(jid);
+      const bot = metadata.participants.find(p => p.id === socket.user.id);
+      if (!bot?.admin && !context.fromMe) {
+        return sendText(jid, 'برای حذف پیام دیگران، ربات باید مدیر گروه باشد.\nThe bot must be a group admin to delete other members’ messages.', message);
+      }
+    } else if (!context.fromMe) {
+      return sendText(jid, 'در گفتگوی خصوصی فقط پیام خود ربات قابل حذف است.\nIn private chat, only the bot’s own message can be deleted.', message);
+    }
+    await socket.sendMessage(jid, { delete: {
+      remoteJid: jid,
+      id: context.stanzaId,
+      participant: context.participant || undefined,
+      fromMe: Boolean(context.fromMe)
+    }});
+    return;
+  }
+
   if (command === 'ping') {
     return sendText(jid, '🏓 PONG! RAHMAN-MD is active.\n🏓 ربات رحمان فعال است.', message);
   }
@@ -178,6 +210,8 @@ async function handleMessage(message) {
       '╭━━〔 🤖 RAHMAN-MD 〕━━╮',
       '│ .menu — منو / Menu',
       '│ .ping — وضعیت / Status',
+      '│ .runtime — زمان فعالیت / Uptime',
+      '│ .del — حذف پیام پاسخ‌داده‌شده / Delete replied message',
       '│ .ai [متن] — هوش مصنوعی / AI',
       '│ .gpt [متن] — دستیار هوشمند / AI assistant',
       '│ .gemini [متن] — دستیار هوشمند / AI assistant',

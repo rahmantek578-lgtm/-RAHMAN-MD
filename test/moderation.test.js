@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const sharp = require('sharp');
-const { isValidWebp, isDecodableWebp, containsLink, getProtectionStatus, containsProfanity, reject } = require('../moderation');
+const { isValidWebp, isDecodableWebp, containsLink, getProtectionStatus, containsProfanity, reject, getSettings } = require('../moderation');
 
 function makeWebp() {
   const chunkData = Buffer.alloc(10, 0);

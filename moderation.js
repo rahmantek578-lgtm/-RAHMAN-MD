@@ -126,8 +126,9 @@ async function handleParticipantsUpdate(socket, update) {
   try {
     metadata = await socket.groupMetadata(update.id);
   } catch {
-    metadata = { subject: 'the group' };
+    metadata = { subject: 'گروه / Group' };
   }
+
   for (const participant of update.participants || []) {
     const number = String(participant).split('@')[0];
     const text = action === 'add'

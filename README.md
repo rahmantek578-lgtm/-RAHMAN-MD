@@ -34,7 +34,7 @@ Group management commands require the sender to be a group admin (or the configu
 
 ## Not implemented yet
 
-AI chat commands are wired through one configurable OpenAI-compatible provider. Set AI_BASE_URL, AI_API_KEY and AI_MODEL in the host's private environment settings. The .ai, .gpt, .chatgpt, .gemini, .deepseek, .claude and .grok commands are aliases to that single configured model; they do not switch providers or guarantee access to those brands. Stickers, background removal, media downloads, anti-link, anti-spam, multi-user pairing and a web dashboard are not active yet.
+AI chat commands are wired through one configurable OpenAI-compatible provider. Set AI_BASE_URL, AI_API_KEY and AI_MODEL in the host's private environment settings. The .ai, .gpt, .chatgpt, .gemini, .deepseek, .claude and .grok commands are aliases to that single configured model; they do not switch providers or guarantee access to those brands. Anti-link, anti-spam, welcome and goodbye protections are implemented and their group settings are saved to a local JSON file. Stickers, background removal, media downloads, multi-user pairing and a web dashboard are not implemented yet.
 
 ## Setup
 
@@ -74,3 +74,13 @@ The bot includes opt-in anti-link and anti-spam protections:
 - `.antispam off` — disable anti-spam protection.
 
 Only group admins or the configured owner can change these settings. The bot must be a group admin to delete other members' messages. Admins and the configured owner are exempt. These settings are currently kept in memory and reset when the bot restarts; persistent per-group settings are not implemented yet.
+
+
+### More group settings / تنظیمات بیشتر گروه
+
+- `.welcome on|off` — turn bilingual join greetings on or off.
+- `.goodbye on|off` — turn bilingual leave messages on or off.
+- `.antilink on|off` — enable or disable link filtering.
+- `.antispam on|off` — enable or disable rapid-message filtering.
+
+These settings are stored in `data/group-settings.json`. The host must provide persistent writable storage if settings should survive redeploys.

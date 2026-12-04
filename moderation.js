@@ -130,6 +130,7 @@ function isValidWebp(buffer) {
 }
 
 async function isDecodableWebp(buffer) {
+  if (!Buffer.isBuffer(buffer) || buffer.length > 2 * 1024 * 1024) return false;
   try {
     const decoded = await sharp(buffer, {
       failOn: 'error',

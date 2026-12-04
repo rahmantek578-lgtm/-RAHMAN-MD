@@ -621,6 +621,10 @@ storage.checkRuntimeStorage({
   sessionsFile: process.env.SESSIONS_FILE || 'data/sessions.json'
 }).then(async checked => {
   logger.info({ storage: checked.map(item => ({ path: item.path, writable: item.writable })) }, 'Runtime storage preflight passed.');
+  const baileysRuntime = await import('@whiskeysockets/baileys');
+  downloadMediaMessageFn = baileysRuntime.downloadMediaMessage;
+  const stickerRuntime = await import('wa-sticker-formatter');
+  StickerClass = stickerRuntime.Sticker;
   const [, savedBotSettings] = await Promise.all([moderation.loadSettings(), botSettings.load()]);
   await sessionManager.load(
     (message, session) => sessionContext.run(session, () => handleMessage(message)),

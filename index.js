@@ -616,7 +616,9 @@ startHealthServer();
 storage.checkRuntimeStorage({
   sessionDir: config.sessionDir,
   settingsFile: process.env.SETTINGS_FILE || 'data/group-settings.json',
-  botSettingsFile: process.env.BOT_SETTINGS_FILE || 'data/bot-settings.json'
+  botSettingsFile: process.env.BOT_SETTINGS_FILE || 'data/bot-settings.json',
+  sessionsDir: process.env.SESSIONS_DIR || 'sessions',
+  sessionsFile: process.env.SESSIONS_FILE || 'data/sessions.json'
 }).then(async checked => {
   logger.info({ storage: checked.map(item => ({ path: item.path, writable: item.writable })) }, 'Runtime storage preflight passed.');
   const [, savedBotSettings] = await Promise.all([moderation.loadSettings(), botSettings.load()]);

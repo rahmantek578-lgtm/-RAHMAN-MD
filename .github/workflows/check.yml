@@ -20,3 +20,7 @@ jobs:
         run: npm install --ignore-scripts
       - name: Check JavaScript syntax
         run: npm run check
+      - name: Report production dependency advisories
+        run: |
+          npm audit --omit=dev --json > /tmp/npm-audit.json || true
+          node -e "const r=require('/tmp/npm-audit.json'); for (const [name,v] of Object.entries(r.vulnerabilities || {})) console.log(name + ': ' + v.severity + ' | fix=' + JSON.stringify(v.fixAvailable))"

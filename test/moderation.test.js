@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const sharp = require('sharp');
-const { isValidWebp, isDecodableWebp, containsLink, getProtectionStatus, containsProfanity } = require('../moderation');
+const { isValidWebp, isDecodableWebp, containsLink, getProtectionStatus, containsProfanity, reject } = require('../moderation');
 
 function makeWebp() {
   const chunkData = Buffer.alloc(10, 0);
@@ -86,4 +86,28 @@ test('normalizes Arabic letter variants and zero-width characters', () => {
 test('supports custom multi-word blocked phrases without partial-word matches', () => {
   assert.equal(containsProfanity('این عبارت بد است', ['عبارت بد']), true);
   assert.equal(containsProfanity('احمقانه نیست', ['احمق']), false);
+});
+
+
+test('keeps a rejected message blocked when WhatsApp refuses deletion', async () => {
+  const sent = [];
+  const socket = {
+    sendMessage: async (jid, payload) => {
+      if (payload.delete) throw new Error('not an admin');
+      sent.push({ jid, payload });
+    }
+  };
+  const message = { key: { remoteJid: 'group@g.us', id: 'message-id' } };
+  const result = await reject(socket, message, 'Blocked', 'antilink');
+  assert.equal(result.blocked, true);
+  assert.equal(result.reason, 'antilink-delete-failed');
+  assert.match(sent[0].payload.text, /check its group-admin permissions/);
+});
+
+test('keeps a rejected message blocked even if the warning cannot be sent', async () => {
+  const socket = { sendMessage: async () => { throw new Error('network unavailable'); } };
+  const message = { key: { remoteJid: 'group@g.us', id: 'message-id' } };
+  const result = await reject(socket, message, 'Blocked', 'badword');
+  assert.equal(result.blocked, true);
+  assert.equal(result.reason, 'badword-delete-failed');
 });

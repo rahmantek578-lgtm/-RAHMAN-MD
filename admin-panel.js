@@ -9,7 +9,7 @@ const token=document.querySelector('#token'),statusBox=document.querySelector('#
 async function call(path,body,method){const r=await fetch('/admin/api/'+path,{method:method||(body?'POST':'GET'),headers:{'authorization':'Bearer '+token.value,'content-type':'application/json'},body:body?JSON.stringify(body):undefined});const d=await r.json().catch(()=>({error:'پاسخ نامعتبر'}));if(!r.ok)throw Error(d.error||'خطا');return d}
 async function loadStatus(){try{const d=await call('status');statusBox.textContent='وضعیت: '+d.status+'\nنام ربات: '+d.bot+'\nحالت: '+d.mode+'\nمالک: '+d.ownerConfigured+'\nAI پیش‌فرض: '+d.aiProvider}catch(e){statusBox.textContent=e.message}}
 async function mode(value){try{const d=await call('mode',{mode:value});statusBox.textContent=d.message;await loadStatus()}catch(e){statusBox.textContent=e.message}}
-async function loadSessions(){const box=document.querySelector('#sessions');try{const d=await call('sessions');box.replaceChildren();if(!d.sessions.length){box.textContent='هیچ اتصال اضافه‌ای وجود ندارد.';return}for(const s of d.sessions){const row=document.createElement('div');row.className='card';const info=document.createElement('div');info.textContent=s.phoneNumber+' | '+s.status+' | '+s.mode;const del=document.createElement('button');del.textContent='حذف اتصال';del.onclick=async()=>{if(!confirm('این نشست و فایل‌های ذخیره‌شده آن حذف شود؟'))return;try{await call('sessions/'+s.id,null,'DELETE');await loadSessions()}catch(e){box.textContent=e.message}};row.append(info,del);box.append(row)}}catch(e){box.textContent=e.message}}
+async function loadSessions(){const box=document.querySelector('#sessions');try{const d=await call('sessions');box.replaceChildren();if(!d.sessions.length){box.textContent='هیچ اتصال اضافه‌ای وجود ندارد.';return}for(const s of d.sessions){const row=document.createElement('div');row.className='card';const info=document.createElement('div');info.textContent=s.phoneNumber+' | '+s.status+' | '+s.mode;const toggle=document.createElement('button');toggle.textContent=s.mode==='public'?'خصوصی کردن':'عمومی کردن';toggle.onclick=async()=>{try{await call('sessions/'+s.id+'/mode',{mode:s.mode==='public'?'private':'public'});await loadSessions()}catch(e){box.textContent=e.message}};const del=document.createElement('button');del.textContent='حذف اتصال';del.onclick=async()=>{if(!confirm('این نشست و فایل‌های ذخیره‌شده آن حذف شود؟'))return;try{await call('sessions/'+s.id,null,'DELETE');await loadSessions()}catch(e){box.textContent=e.message}};row.append(info,toggle,del);box.append(row)}}catch(e){box.textContent=e.message}}
 </script></html>`;
 
 function safeEqual(a, b) {
@@ -18,7 +18,7 @@ function safeEqual(a, b) {
   return left.length === right.length && crypto.timingSafeEqual(left, right);
 }
 
-function createAdminPanel({ token, getStatus, setMode, getSessions = () => [], removeSession = async () => false }) {
+function createAdminPanel({ token, getStatus, setMode, getSessions = () => [], removeSession = async () => false, setSessionMode = async () => {} }) {
   const failedAttempts = new Map();
   const failureWindowMs = 10 * 60 * 1000;
   const maxFailures = 8;
@@ -61,6 +61,22 @@ function createAdminPanel({ token, getStatus, setMode, getSessions = () => [], r
     }
     if (req.url === '/admin/api/sessions' && req.method === 'GET') {
       send(200, { sessions: getSessions() });
+      return true;
+    }
+    const sessionModeMatch = req.url.match(/^\/admin\/api\/sessions\/([a-f0-9-]{36})\/mode$/i);
+    if (sessionModeMatch && req.method === 'POST') {
+      let raw = '';
+      req.on('data', chunk => { raw += chunk; if (raw.length > 1024) req.destroy(); });
+      req.on('end', async () => {
+        try {
+          const data = JSON.parse(raw || '{}');
+          if (!['public', 'private'].includes(data.mode)) return send(400, { error: 'حالت نامعتبر است.' });
+          await setSessionMode(sessionModeMatch[1], data.mode);
+          send(200, { message: 'حالت نشست تغییر کرد. / Session mode updated.' });
+        } catch (error) {
+          send(400, { error: error.message || 'درخواست نامعتبر است.' });
+        }
+      });
       return true;
     }
     const removeMatch = req.url.match(/^\/admin\/api\/sessions\/([a-f0-9-]{36})$/i);

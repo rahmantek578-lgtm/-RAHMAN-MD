@@ -63,6 +63,22 @@ async function updateBlockedWord(groupJid, word, action = 'add') {
   return list;
 }
 
+function getProtectionStatus(groupJid) {
+  const state = getSettings(groupJid);
+  return {
+    antilink: Boolean(state.antilink),
+    antispam: Boolean(state.antispam),
+    antiflood: Boolean(state.antiflood),
+    antistickerbroken: Boolean(state.antistickerbroken),
+    badword: Boolean(state.badword),
+    antigif: Boolean(state.antigif),
+    antivideo: Boolean(state.antivideo),
+    welcome: Boolean(state.welcome),
+    goodbye: Boolean(state.goodbye),
+    blockedWords: [...state.blockedWords]
+  };
+}
+
 function containsLink(text) {
   return /(?:https?:\/\/|www\.|chat\.whatsapp\.com\/|wa\.me\/|t\.me\/)[^\s]+/i.test(text);
 }
@@ -218,4 +234,4 @@ async function handleParticipantsUpdate(socket, update) {
   }
 }
 
-module.exports = { inspect, setProtection, updateBlockedWord, getSettings, loadSettings, handleParticipantsUpdate, isValidWebp, isDecodableWebp, containsLink };
+module.exports = { inspect, setProtection, updateBlockedWord, getSettings, getProtectionStatus, loadSettings, handleParticipantsUpdate, isValidWebp, isDecodableWebp, containsLink };

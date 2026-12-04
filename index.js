@@ -7,6 +7,7 @@ const ai = require('./ai');
 const moderation = require('./moderation');
 const botSettings = require('./bot-settings');
 const extraCommands = require('./extra-commands');
+const { createAdminPanel } = require('./admin-panel');
 
 
 const logger = pino({ level: process.env.LOG_LEVEL || 'info' });
@@ -28,7 +29,26 @@ function isOwner(jid) {
 }
 
 function startHealthServer() {
-  const server = http.createServer((req, res) => {
+  const adminHandler = createAdminPanel({
+    token: config.adminToken,
+    getStatus: () => ({
+      status: socket && socket.user ? 'online' : 'starting',
+      bot: config.botName,
+      mode: currentMode,
+      ownerConfigured: Boolean(config.ownerNumber),
+      aiProvider: ai.defaultProvider
+    }),
+    setMode: async mode => { currentMode = await botSettings.setMode(mode); }
+  });
+  const server = http.createServer(async (req, res) => {
+    try {
+      if (await adminHandler(req, res)) return;
+    } catch (error) {
+      logger.error({ error }, 'Admin panel request failed');
+      if (!res.headersSent) res.writeHead(500, { 'content-type': 'application/json; charset=utf-8' });
+      if (!res.writableEnded) res.end(JSON.stringify({ error: 'Internal server error' }));
+      return;
+    }
     if (req.url !== '/health') {
       res.writeHead(404, { 'content-type': 'application/json; charset=utf-8' });
       return res.end(JSON.stringify({ error: 'Not found' }));
@@ -495,6 +515,7 @@ async function startBot() {
   }
 }
 
+if (config.adminToken.length < 32) logger.warn('ADMIN_TOKEN is missing or shorter than 32 characters; admin API is disabled.');
 startHealthServer();
 Promise.all([moderation.loadSettings(), botSettings.load()]).then(([_, savedBotSettings]) => {
   currentMode = savedBotSettings.mode;

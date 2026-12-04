@@ -4,6 +4,8 @@ const http = require('node:http');
 const pino = require('pino');
 const config = require('./config');
 const { askAI, isConfigured: aiConfigured, model: aiModel } = require('./ai');
+const moderation = require('./moderation');
+
 
 const logger = pino({ level: process.env.LOG_LEVEL || 'info' });
 let currentMode = config.mode;
@@ -139,6 +141,14 @@ async function handleMessage(message) {
     message.message.videoMessage?.caption ||
     '';
   const input = body.trim();
+  // Group protection runs on ordinary messages too, not only commands.
+  const senderJid = message.key.participant || jid;
+  const owner = isOwner(senderJid);
+  const moderationResult = await moderation.inspect({
+    socket, message, body, isOwner: owner
+  });
+  if (moderationResult.blocked) return;
+
   if (!input.startsWith(config.prefix)) return;
 
   const parts = input.slice(config.prefix.length).trim().split(/\s+/);
@@ -185,6 +195,8 @@ async function handleMessage(message) {
       '│ .tagall — تگ همه / Mention all',
       '│ .link — لینک گروه / Group link',
       '│ .ginfo — اطلاعات گروه / Group info',
+      '│ .antilink on|off — ضدلینک / Anti-link',
+      '│ .antispam on|off — ضداسپم / Anti-spam',
       '╰━━━━━━━━━━━━━━━━━━━━╯',
       'حالت / Mode: ' + currentMode,
       'پیشوند / Prefix: ' + config.prefix,
@@ -218,6 +230,30 @@ async function handleMessage(message) {
       requested === 'public'
         ? '🌐 حالت عمومی فعال شد.\n🌐 Public mode enabled.'
         : '🔒 حالت خصوصی فعال شد.\n🔒 Private mode enabled.',
+      message
+    );
+  }
+
+  if (command === 'antilink' || command === 'antispam') {
+    if (!jid.endsWith('@g.us')) {
+      return sendText(jid, 'این دستور فقط در گروه کار می‌کند. / Groups only.', message);
+    }
+    const metadata = await socket.groupMetadata(jid);
+    const sender = metadata.participants.find(p => p.id === senderJid);
+    if (!sender?.admin && !owner) {
+      return sendText(jid, '⛔ فقط مدیر گروه می‌تواند این تنظیم را تغییر دهد. / Group admins only.', message);
+    }
+    const setting = (args[0] || '').toLowerCase();
+    if (!['on', 'off'].includes(setting)) {
+      return sendText(jid,
+        'روش استفاده: .' + command + ' on یا .' + command + ' off\nUsage: .' + command + ' on or .' + command + ' off',
+        message
+      );
+    }
+    moderation.setProtection(jid, command, setting === 'on');
+    const label = command === 'antilink' ? 'ضدلینک / Anti-link' : 'ضداسپم / Anti-spam';
+    return sendText(jid,
+      (setting === 'on' ? '✅ فعال شد: ' : '❎ غیرفعال شد: ') + label,
       message
     );
   }

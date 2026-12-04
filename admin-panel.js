@@ -18,6 +18,9 @@ function safeEqual(a, b) {
 }
 
 function createAdminPanel({ token, getStatus, setMode }) {
+  const failedAttempts = new Map();
+  const failureWindowMs = 10 * 60 * 1000;
+  const maxFailures = 8;
   return async function handle(req, res) {
     if (req.url === '/admin' || req.url === '/admin/') {
       if (req.method !== 'GET') { res.writeHead(405); return res.end(); }
@@ -25,12 +28,28 @@ function createAdminPanel({ token, getStatus, setMode }) {
       return res.end(PAGE);
     }
     if (!req.url.startsWith('/admin/api/')) return false;
-    const supplied = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
-    if (!token || !safeEqual(supplied, token)) {
+    const clientIp = String(req.socket?.remoteAddress || 'unknown');
+    const now = Date.now();
+    const attempts = (failedAttempts.get(clientIp) || []).filter(time => now - time < failureWindowMs);
+    if (attempts.length >= maxFailures) {
+      res.writeHead(429, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'retry-after': '600' });
+      res.end(JSON.stringify({ error: 'تلاش‌های ناموفق زیاد است؛ بعداً دوباره امتحان کن. / Too many failed attempts; try again later.' }));
+      return true;
+    }
+    const supplied = String(req.headers.authorization || '').replace(/^Bearer\\s+/i, '');
+    if (!token || token.length < 32 || !safeEqual(supplied, token)) {
+      attempts.push(now);
+      failedAttempts.set(clientIp, attempts);
+      if (failedAttempts.size > 2000) {
+        for (const [ip, times] of failedAttempts) {
+          if (!times.length || now - times[times.length - 1] > failureWindowMs) failedAttempts.delete(ip);
+        }
+      }
       res.writeHead(401, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
       res.end(JSON.stringify({ error: 'دسترسی غیرمجاز / Unauthorized' }));
       return true;
     }
+    failedAttempts.delete(clientIp);
     const send = (status, data) => {
       res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
       res.end(JSON.stringify(data));

@@ -5,6 +5,7 @@ const pino = require('pino');
 const config = require('./config');
 const { askAI, isConfigured: aiConfigured, model: aiModel } = require('./ai');
 const moderation = require('./moderation');
+const botSettings = require('./bot-settings');
 
 
 const logger = pino({ level: process.env.LOG_LEVEL || 'info' });
@@ -291,7 +292,7 @@ async function handleMessage(message) {
     if (!['public', 'private'].includes(requested)) {
       return sendText(jid, 'روش استفاده: .mode public یا .mode private\nUsage: .mode public or .mode private', message);
     }
-    currentMode = requested;
+    currentMode = await botSettings.setMode(requested);
     return sendText(
       jid,
       requested === 'public'
@@ -441,8 +442,9 @@ async function startBot() {
 }
 
 startHealthServer();
-moderation.loadSettings().then(() => {
-  logger.info('Saved group settings loaded.');
+Promise.all([moderation.loadSettings(), botSettings.load()]).then(([_, savedBotSettings]) => {
+  currentMode = savedBotSettings.mode;
+  logger.info({ mode: currentMode }, 'Saved bot settings loaded.');
   return startBot();
 }).catch(error => {
   logger.error({ error }, 'Bot startup failed');

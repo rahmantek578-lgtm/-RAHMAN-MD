@@ -33,7 +33,7 @@ function normalizeJid(jid = '') {
 }
 
 function getContext() { return sessionContext.getStore() || null; }
-function getCurrentSocket() { return getContext()?.socket || socket; }
+function getCurrentSocket() { const context = getContext(); return context ? context.socket : socket; }
 function getCurrentMode() { return getContext()?.mode || currentMode; }
 async function setCurrentMode(mode) {
   const context = getContext();
@@ -197,7 +197,7 @@ async function handleMessage(message) {
   const senderJid = message.key.participant || jid;
   const owner = isOwner(senderJid);
   const moderationResult = await moderation.inspect({
-    socket, message, body, isOwner: owner, downloadMediaMessage: downloadMediaMessageFn
+    socket: getCurrentSocket(), message, body, isOwner: owner, downloadMediaMessage: downloadMediaMessageFn
   });
   if (moderationResult.blocked) return;
 
@@ -498,7 +498,7 @@ async function handleMessage(message) {
   }
 
   const extraHandled = await extraCommands.handle({
-    command, args, message, jid, senderJid, socket, config,
+    command, args, message, jid, senderJid, socket: getCurrentSocket(), config,
     isOwner: owner, sendText
   });
   if (extraHandled) return;

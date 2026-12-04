@@ -8,16 +8,18 @@ const recentMessages = new Map();
 const settingsFile = path.resolve(process.env.SETTINGS_FILE || 'data/group-settings.json');
 let saveQueue = Promise.resolve();
 
+const DEFAULTS = {
+  antilink: false, antispam: false, welcome: false, goodbye: false,
+  antistickerbroken: false, badword: false, antiflood: false,
+  antigif: false, antivideo: false, blockedWords: []
+};
+
 async function loadSettings() {
   try {
     const stored = JSON.parse(await fs.readFile(settingsFile, 'utf8'));
     for (const [jid, value] of Object.entries(stored)) {
-      settings.set(jid, {
-        antilink: Boolean(value.antilink),
-        antispam: Boolean(value.antispam),
-        welcome: Boolean(value.welcome),
-        goodbye: Boolean(value.goodbye)
-      });
+      settings.set(jid, { ...DEFAULTS, ...value,
+        blockedWords: Array.isArray(value.blockedWords) ? value.blockedWords : [] });
     }
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
@@ -25,9 +27,7 @@ async function loadSettings() {
 }
 
 function getSettings(groupJid) {
-  if (!settings.has(groupJid)) {
-    settings.set(groupJid, { antilink: false, antispam: false, welcome: false, goodbye: false });
-  }
+  if (!settings.has(groupJid)) settings.set(groupJid, { ...DEFAULTS, blockedWords: [] });
   return settings.get(groupJid);
 }
 
@@ -43,11 +43,23 @@ function saveSettings() {
 }
 
 async function setProtection(groupJid, name, enabled) {
-  if (!['antilink', 'antispam', 'welcome', 'goodbye'].includes(name)) {
-    throw new Error('Unknown group setting');
-  }
+  if (!Object.hasOwn(DEFAULTS, name) || name === 'blockedWords') throw new Error('Unknown group setting');
   getSettings(groupJid)[name] = Boolean(enabled);
   await saveSettings();
+}
+
+async function updateBlockedWord(groupJid, word, action = 'add') {
+  const clean = String(word || '').trim().toLocaleLowerCase().slice(0, 60);
+  if (!clean || clean.length < 2) throw new Error('Word must contain at least 2 characters');
+  const list = getSettings(groupJid).blockedWords;
+  if (action === 'add') {
+    if (!list.includes(clean)) list.push(clean);
+  } else if (action === 'remove') {
+    const index = list.indexOf(clean);
+    if (index >= 0) list.splice(index, 1);
+  } else throw new Error('Unknown word action');
+  await saveSettings();
+  return list;
 }
 
 function containsLink(text) {
@@ -63,47 +75,88 @@ async function removeMessage(socket, message) {
   }
 }
 
-async function inspect({ socket, message, body, isOwner }) {
+async function reject(socket, message, text, reason) {
+  const deleted = await removeMessage(socket, message);
+  if (deleted) {
+    await socket.sendMessage(message.key.remoteJid, { text });
+    return { blocked: true, reason };
+  }
+  return { blocked: false, reason: reason + '-delete-failed' };
+}
+
+function isValidWebp(buffer) {
+  return Buffer.isBuffer(buffer) && buffer.length > 16 &&
+    buffer.toString('ascii', 0, 4) === 'RIFF' &&
+    buffer.toString('ascii', 8, 12) === 'WEBP';
+}
+
+async function inspect({ socket, message, body, isOwner, downloadMediaMessage }) {
   const groupJid = message.key.remoteJid;
   if (!groupJid || !groupJid.endsWith('@g.us')) return { blocked: false };
   const state = getSettings(groupJid);
-  if (!state.antilink && !state.antispam) return { blocked: false };
+  const active = Object.keys(DEFAULTS).some(key => key !== 'blockedWords' && state[key]) ||
+    state.blockedWords.length > 0;
+  if (!active || isOwner) return { blocked: false };
 
   const senderJid = message.key.participant || groupJid;
-  if (isOwner) return { blocked: false };
-
   let metadata;
-  try {
-    metadata = await socket.groupMetadata(groupJid);
-  } catch {
-    return { blocked: false };
-  }
+  try { metadata = await socket.groupMetadata(groupJid); } catch { return { blocked: false }; }
   const sender = metadata.participants.find(p => p.id === senderJid);
   if (sender?.admin) return { blocked: false };
 
   if (state.antilink && containsLink(body)) {
-    if (await removeMessage(socket, message)) {
-      await socket.sendMessage(groupJid, {
-        text: '⚠️ هشدار امنیتی: ارسال لینک در این گروه مجاز نیست.\n⚠️ Security warning: links are not allowed in this group.'
-      });
-      return { blocked: true, reason: 'antilink' };
+    return reject(socket, message,
+      '⚠️ هشدار امنیتی: ارسال لینک در این گروه مجاز نیست.\n⚠️ Security warning: links are not allowed here.',
+      'antilink');
+  }
+
+  const lowerBody = String(body || '').toLocaleLowerCase();
+  if (state.badword && state.blockedWords.some(word => word && lowerBody.includes(word))) {
+    return reject(socket, message,
+      '🚫 پیام به دلیل وجود واژه فیلترشده حذف شد.\n🚫 Message removed: it contains a filtered word.',
+      'badword');
+  }
+
+  const msg = message.message || {};
+  if (state.antigif && msg.videoMessage?.gifPlayback) {
+    return reject(socket, message, '🚫 ارسال GIF در این گروه بسته است.\n🚫 GIFs are disabled in this group.', 'antigif');
+  }
+  if (state.antivideo && msg.videoMessage && !msg.videoMessage.gifPlayback) {
+    return reject(socket, message, '🚫 ارسال ویدیو در این گروه بسته است.\n🚫 Videos are disabled in this group.', 'antivideo');
+  }
+
+  if (state.antistickerbroken && msg.stickerMessage) {
+    if (!downloadMediaMessage) return { blocked: false };
+    try {
+      const media = await downloadMediaMessage(message, 'buffer', {});
+      if (!isValidWebp(media)) {
+        return reject(socket, message,
+          '🧩 استیکر خراب یا نامعتبر شناسایی و حذف شد.\n🧩 A broken or invalid sticker was detected and removed.',
+          'antistickerbroken');
+      }
+    } catch (error) {
+      // A temporary download failure is not proof that the sticker is corrupt.
+      return { blocked: false, reason: 'sticker-check-unavailable' };
     }
   }
 
-  if (state.antispam) {
+  if (state.antispam || state.antiflood) {
     const now = Date.now();
     const key = groupJid + ':' + senderJid;
     const recent = (recentMessages.get(key) || []).filter(time => now - time < 10000);
     recent.push(now);
     recentMessages.set(key, recent);
-    if (recent.length >= 7) {
+    const limit = state.antiflood ? 5 : 7;
+    if (recent.length >= limit) {
       const deleted = await removeMessage(socket, message);
       recentMessages.set(key, []);
       if (deleted) {
         await socket.sendMessage(groupJid, {
-          text: '⚠️ هشدار ضداسپم: لطفاً پیام‌های پیاپی نفرستید.\n⚠️ Anti-spam warning: please avoid rapid repeated messages.'
+          text: state.antiflood
+            ? '🌊 هشدار ضدفلود: ارسال سریع پیام متوقف شد.\n🌊 Anti-flood: rapid messages are blocked.'
+            : '⚠️ هشدار ضداسپم: لطفاً پیام‌های پیاپی نفرستید.\n⚠️ Anti-spam: please avoid rapid repeated messages.'
         });
-        return { blocked: true, reason: 'antispam' };
+        return { blocked: true, reason: state.antiflood ? 'antiflood' : 'antispam' };
       }
     }
     if (recentMessages.size > 5000) {
@@ -121,14 +174,9 @@ async function handleParticipantsUpdate(socket, update) {
   if (action !== 'add' && action !== 'remove') return;
   const enabled = action === 'add' ? state.welcome : state.goodbye;
   if (!enabled) return;
-
   let metadata;
-  try {
-    metadata = await socket.groupMetadata(update.id);
-  } catch {
-    metadata = { subject: 'گروه / Group' };
-  }
-
+  try { metadata = await socket.groupMetadata(update.id); }
+  catch { metadata = { subject: 'گروه / Group' }; }
   for (const participant of update.participants || []) {
     const number = String(participant).split('@')[0];
     const text = action === 'add'
@@ -138,4 +186,4 @@ async function handleParticipantsUpdate(socket, update) {
   }
 }
 
-module.exports = { inspect, setProtection, loadSettings, handleParticipantsUpdate };
+module.exports = { inspect, setProtection, updateBlockedWord, getSettings, loadSettings, handleParticipantsUpdate };

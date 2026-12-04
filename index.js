@@ -193,7 +193,7 @@ async function handleMessage(message) {
       '│ .link — لینک گروه / Group link',
       '│ .ginfo — اطلاعات گروه / Group info',
       '│ .antilink on|off — ضدلینک / Anti-link',
-      '│ .antispam on|off — ضداسپم / Anti-spam',
+      '│ .antispam on|off — ضداسپم / Anti-spam',\n      '│ .welcome on|off — خوش‌آمدگویی / Welcome',\n      '│ .goodbye on|off — خداحافظی / Goodbye',
       '╰━━━━━━━━━━━━━━━━━━━━╯',
       'حالت / Mode: ' + currentMode,
       'پیشوند / Prefix: ' + config.prefix,
@@ -231,7 +231,7 @@ async function handleMessage(message) {
     );
   }
 
-  if (command === 'antilink' || command === 'antispam') {
+  if (['antilink', 'antispam', 'welcome', 'goodbye'].includes(command)) {
     if (!jid.endsWith('@g.us')) {
       return sendText(jid, 'این دستور فقط در گروه کار می‌کند. / Groups only.', message);
     }
@@ -288,7 +288,7 @@ async function startBot() {
       syncFullHistory: false
     });
 
-    socket.ev.on('creds.update', auth.saveCreds);
+    socket.ev.on('creds.update', auth.saveCreds);\n\n    socket.ev.on('group-participants.update', async update => {\n      try { await moderation.handleParticipantsUpdate(socket, update); }\n      catch (error) { logger.error({ error }, 'Group participant event failed'); }\n    });
 
     socket.ev.on('connection.update', async update => {
       if (update.connection === 'open') {

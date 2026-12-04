@@ -204,7 +204,7 @@ async function handleMessage(message) {
 
   if (command === 'download' || command === 'dl') {
     const url = args[0];
-    if (!url) return sendText(jid, 'روش: .download پیوند مستقیم فایل\\nUsage: .download direct-file-URL', message);
+    if (!url) return sendText(jid, 'روش: .download پیوند مستقیم فایل\nUsage: .download direct-file-URL', message);
     try {
       const file = await mediaTools.downloadDirect(url);
       await socket.sendMessage(jid, {
@@ -226,7 +226,7 @@ async function handleMessage(message) {
     } : null;
     const mediaMessage = message.message.imageMessage ? message : quoted;
     if (!mediaMessage?.message?.imageMessage) {
-      return sendText(jid, 'روی یک عکس پاسخ بده و .bgremove بفرست.\\nReply to an image and send .bgremove.', message);
+      return sendText(jid, 'روی یک عکس پاسخ بده و .bgremove بفرست.\nReply to an image and send .bgremove.', message);
     }
     try {
       const imageBuffer = await downloadMediaMessageFn(mediaMessage, 'buffer', {}, { logger });
@@ -429,7 +429,7 @@ async function handleMessage(message) {
     const action = (args.shift() || '').toLowerCase();
     const word = args.join(' ').trim();
     if (!['add', 'remove', 'list'].includes(action)) {
-      return sendText(jid, 'روش استفاده: .filterword add کلمه | remove کلمه | list\\nUsage: .filterword add word | remove word | list', message);
+      return sendText(jid, 'روش استفاده: .filterword add کلمه | remove کلمه | list\nUsage: .filterword add word | remove word | list', message);
     }
     if (action === 'list') {
       const words = moderation.getSettings(jid).blockedWords;
@@ -437,7 +437,7 @@ async function handleMessage(message) {
     }
     if (!word) return sendText(jid, 'یک کلمه بنویس. / Provide a word.', message);
     const words = await moderation.updateBlockedWord(jid, word, action);
-    return sendText(jid, (action === 'add' ? '✅ به فیلتر اضافه شد. / Added to filter.' : '✅ از فیلتر حذف شد. / Removed from filter.') + '\\nتعداد کلمات: ' + words.length, message);
+    return sendText(jid, (action === 'add' ? '✅ به فیلتر اضافه شد. / Added to filter.' : '✅ از فیلتر حذف شد. / Removed from filter.') + '\nتعداد کلمات: ' + words.length, message);
   }
 
   const groupCommands = ['kick', 'promote', 'demote', 'mute', 'unmute', 'tagall', 'link', 'ginfo'];

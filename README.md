@@ -17,7 +17,7 @@ Commands use the dot prefix:
 | Command | Description |
 | --- | --- |
 | `.menu` | Show the bilingual menu |
-| `.ping` | Check bot response |\n| `.runtime` | Show process uptime |\n| `.sticker` | Create a sticker from a replied-to image or video |\n| `.del` | Delete a replied-to message (subject to WhatsApp permissions) |
+| `.ping` | Check bot response |\n| `.runtime` | Show process uptime |\n| `.sticker` | Create a sticker from a replied-to image or video |\n| `.del` | Delete a replied-to message |\n| `.runtime` | Show process uptime |\n| `.sticker` | Create a sticker from a replied-to image or video |\n| `.del` | Delete a replied-to message (subject to WhatsApp permissions) |
 | `.owner` | Show configured owner |
 | `.mode public` | Allow commands from everyone |
 | `.mode private` | Restrict commands to the owner |
@@ -32,7 +32,7 @@ Commands use the dot prefix:
 
 Group management commands require the sender to be a group admin (or the configured bot owner), and the bot must be a group admin for actions that change group settings or membership.
 
-## Not implemented yet
+## AI and other features
 
 AI chat commands are wired through one configurable OpenAI-compatible provider. Set AI_BASE_URL, AI_API_KEY and AI_MODEL in the host's private environment settings. The .ai, .gpt, .chatgpt, .gemini, .deepseek, .claude and .grok commands are aliases to that single configured model; they do not switch providers or guarantee access to those brands. Anti-link, anti-spam, welcome and goodbye protections are implemented and their group settings are saved to a local JSON file. Background removal, media downloads, multi-user pairing and a web dashboard are not implemented yet. Sticker creation is supported for replied-to images and videos up to 10 seconds; video conversion requires ffmpeg on the host.
 

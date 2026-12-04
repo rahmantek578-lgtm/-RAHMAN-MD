@@ -36,7 +36,7 @@ function createAdminPanel({ token, getStatus, setMode }) {
       res.end(JSON.stringify({ error: 'تلاش‌های ناموفق زیاد است؛ بعداً دوباره امتحان کن. / Too many failed attempts; try again later.' }));
       return true;
     }
-    const supplied = String(req.headers.authorization || '').replace(/^Bearer\\s+/i, '');
+    const supplied = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
     if (!token || token.length < 32 || !safeEqual(supplied, token)) {
       attempts.push(now);
       failedAttempts.set(clientIp, attempts);

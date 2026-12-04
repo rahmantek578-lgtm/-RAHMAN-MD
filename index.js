@@ -159,7 +159,7 @@ async function handleMessage(message) {
       return sendText(jid, 'پرسشت را بعد از دستور بنویس. مثال: .ai سلام\nWrite your question after the command. Example: .ai Hello', message);
     }
     const answer = await askAI(prompt);
-    return sendText(jid, answer + (aiConfigured ? '\\n\\n— ' + aiModel : ''), message);
+    return sendText(jid, answer + (aiConfigured ? '\n\n— ' + aiModel : ''), message);
   }
 
   if (command === 'ping') {

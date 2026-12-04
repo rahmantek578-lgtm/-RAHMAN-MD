@@ -88,7 +88,8 @@ async function handle({ command, args, message, jid, senderJid, socket, config, 
   if (command === 'calc') {
     try {
       const result = safeCalculate(args.join(' '));
-      return sendText(jid, '🧮 نتیجه: ' + result + '\n🧮 Result: ' + result, message).then(() => true);
+      await sendText(jid, '🧮 نتیجه: ' + result + '\n🧮 Result: ' + result, message);
+      return true;
     } catch {
       await sendText(jid, 'فرمول معتبر نیست. نمونه: .calc (12+8)*3\nInvalid expression. Example: .calc (12+8)*3', message);
       return true;

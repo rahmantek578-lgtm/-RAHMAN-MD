@@ -628,7 +628,7 @@ storage.checkRuntimeStorage({
   const [, savedBotSettings] = await Promise.all([moderation.loadSettings(), botSettings.load()]);
   await sessionManager.load(
     (message, session) => sessionContext.run(session, () => handleMessage(message)),
-    (sessionSocket, update, session) => sessionContext.run(session, () => moderation.handleParticipantsUpdate(sessionSocket, update)),
+    (sessionSocket, update, session) => sessionContext.run(session, () => moderation.handleParticipantsUpdate(sessionSocket, update, session.id)),
     logger
   );
   currentMode = savedBotSettings.mode;

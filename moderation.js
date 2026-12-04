@@ -2,6 +2,7 @@
 
 const fs = require('node:fs/promises');
 const path = require('node:path');
+const sharp = require('sharp');
 
 const settings = new Map();
 const recentMessages = new Map();
@@ -112,6 +113,15 @@ function isValidWebp(buffer) {
   return offset === buffer.length && hasImagePayload;
 }
 
+async function isDecodableWebp(buffer) {
+  try {
+    const metadata = await sharp(buffer, { failOn: 'error', limitInputPixels: 40_000_000 }).metadata();
+    return metadata.format === 'webp' && metadata.width > 0 && metadata.height > 0;
+  } catch {
+    return false;
+  }
+}
+
 async function inspect({ socket, message, body, isOwner, downloadMediaMessage }) {
   const groupJid = message.key.remoteJid;
   if (!groupJid || !groupJid.endsWith('@g.us')) return { blocked: false };
@@ -151,7 +161,7 @@ async function inspect({ socket, message, body, isOwner, downloadMediaMessage })
     if (!downloadMediaMessage) return { blocked: false };
     try {
       const media = await downloadMediaMessage(message, 'buffer', {});
-      if (!isValidWebp(media)) {
+      if (!isValidWebp(media) || !await isDecodableWebp(media)) {
         return reject(socket, message,
           '🧩 استیکر خراب یا نامعتبر شناسایی و حذف شد.\n🧩 A broken or invalid sticker was detected and removed.',
           'antistickerbroken');
@@ -208,4 +218,4 @@ async function handleParticipantsUpdate(socket, update) {
   }
 }
 
-module.exports = { inspect, setProtection, updateBlockedWord, getSettings, loadSettings, handleParticipantsUpdate, isValidWebp, containsLink };
+module.exports = { inspect, setProtection, updateBlockedWord, getSettings, loadSettings, handleParticipantsUpdate, isValidWebp, isDecodableWebp, containsLink };

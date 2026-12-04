@@ -14,5 +14,6 @@ module.exports = Object.freeze({
   prefix: process.env.PREFIX || '.',
   mode: requestedMode === 'public' ? 'public' : 'private',
   sessionDir: process.env.SESSION_DIR || 'session',
-  port: Number.parseInt(process.env.PORT || '3000', 10)
+  port: Number.parseInt(process.env.PORT || '3000', 10),
+  adminToken: String(process.env.ADMIN_TOKEN || '')
 });

@@ -149,7 +149,7 @@ async function handleMessage(message) {
   const senderJid = message.key.participant || jid;
   const owner = isOwner(senderJid);
   const moderationResult = await moderation.inspect({
-    socket, message, body, isOwner: owner
+    socket, message, body, isOwner: owner, downloadMediaMessage: downloadMediaMessageFn
   });
   if (moderationResult.blocked) return;
 
@@ -218,7 +218,7 @@ async function handleMessage(message) {
     return sendText(jid, '⏱ مدت فعالیت / Uptime: ' + hours + 'h ' + minutes + 'm ' + remaining + 's', message);
   }
 
-  if (command === 'del' || command === 'delete') {
+  if (command === 'del' || command === 'delete' || command === 'پاکسازی') {
     const context = message.message.extendedTextMessage?.contextInfo;
     if (!context?.stanzaId) {
       return sendText(jid, 'روی پیامی پاسخ بده و سپس .del را بفرست.\nReply to a message, then send .del.', message);
@@ -252,7 +252,7 @@ async function handleMessage(message) {
       '│ .ping — وضعیت / Status',
       '│ .runtime — زمان فعالیت / Uptime',
       '│ .sticker — ساخت استیکر از عکس/ویدیو / Create sticker',
-      '│ .del — حذف پیام پاسخ‌داده‌شده / Delete replied message',
+      '│ .del / .پاکسازی — حذف پیام پاسخ‌داده‌شده / Delete replied message',
       '│ .ai [text] — سرویس پیش‌فرض / Default AI',
       '│ .gpt [text] — OpenAI-compatible',
       '│ .gemini [text] — Gemini API',
@@ -274,6 +274,12 @@ async function handleMessage(message) {
       '│ .antispam on|off — ضداسپم / Anti-spam',
       '│ .welcome on|off — خوش‌آمدگویی / Welcome',
       '│ .goodbye on|off — خداحافظی / Goodbye',
+      '│ .antistickerbroken on|off — ضد استیکر خراب / Broken sticker guard',
+      '│ .badword on|off — فیلتر کلمات / Word filter',
+      '│ .filterword add|remove|list — مدیریت واژه‌ها / Manage words',
+      '│ .antiflood on|off — ضدفلود / Anti-flood',
+      '│ .antigif on|off — قفل GIF / GIF lock',
+      '│ .antivideo on|off — قفل ویدیو / Video lock',
       '╰━━━━━━━━━━━━━━━━━━━━╯',
       'حالت / Mode: ' + currentMode,
       'پیشوند / Prefix: ' + config.prefix,
@@ -311,7 +317,7 @@ async function handleMessage(message) {
     );
   }
 
-  if (['antilink', 'antispam', 'welcome', 'goodbye'].includes(command)) {
+  if (['antilink', 'antispam', 'welcome', 'goodbye', 'antistickerbroken', 'badword', 'antiflood', 'antigif', 'antivideo'].includes(command)) {
     if (!jid.endsWith('@g.us')) {
       return sendText(jid, 'این دستور فقط در گروه کار می‌کند. / Groups only.', message);
     }
@@ -329,16 +335,36 @@ async function handleMessage(message) {
     }
     await moderation.setProtection(jid, command, setting === 'on');
     const labels = {
-      antilink: 'ضدلینک / Anti-link',
-      antispam: 'ضداسپم / Anti-spam',
-      welcome: 'خوش‌آمدگویی / Welcome',
-      goodbye: 'خداحافظی / Goodbye'
+      antilink: 'ضدلینک / Anti-link', antispam: 'ضداسپم / Anti-spam',
+      welcome: 'خوش‌آمدگویی / Welcome', goodbye: 'خداحافظی / Goodbye',
+      antistickerbroken: 'ضد استیکر خراب / Broken-sticker protection',
+      badword: 'فیلتر کلمات / Word filter', antiflood: 'ضدفلود / Anti-flood',
+      antigif: 'قفل GIF / GIF lock', antivideo: 'قفل ویدیو / Video lock'
     };
     const label = labels[command];
     return sendText(jid,
       (setting === 'on' ? '✅ فعال شد: ' : '❎ غیرفعال شد: ') + label,
       message
     );
+  }
+
+  if (command === 'filterword' || command === 'فیلترکلمه') {
+    if (!jid.endsWith('@g.us')) return sendText(jid, 'این دستور فقط در گروه است. / Groups only.', message);
+    const metadata = await socket.groupMetadata(jid);
+    const sender = metadata.participants.find(p => p.id === senderJid);
+    if (!sender?.admin && !owner) return sendText(jid, '⛔ فقط مدیر گروه مجاز است. / Group admins only.', message);
+    const action = (args.shift() || '').toLowerCase();
+    const word = args.join(' ').trim();
+    if (!['add', 'remove', 'list'].includes(action)) {
+      return sendText(jid, 'روش استفاده: .filterword add کلمه | remove کلمه | list\\nUsage: .filterword add word | remove word | list', message);
+    }
+    if (action === 'list') {
+      const words = moderation.getSettings(jid).blockedWords;
+      return sendText(jid, words.length ? '📚 کلمات فیلترشده: ' + words.join('، ') : 'فهرست خالی است. / The filter list is empty.', message);
+    }
+    if (!word) return sendText(jid, 'یک کلمه بنویس. / Provide a word.', message);
+    const words = await moderation.updateBlockedWord(jid, word, action);
+    return sendText(jid, (action === 'add' ? '✅ به فیلتر اضافه شد. / Added to filter.' : '✅ از فیلتر حذف شد. / Removed from filter.') + '\\nتعداد کلمات: ' + words.length, message);
   }
 
   const groupCommands = ['kick', 'promote', 'demote', 'mute', 'unmute', 'tagall', 'link', 'ginfo'];

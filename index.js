@@ -19,6 +19,8 @@ let socket;
 let pairingRequested = false;
 let reconnectTimer;
 let reconnecting = false;
+let shuttingDown = false;
+let healthServer;
 let downloadMediaMessageFn;
 let StickerClass;
 
@@ -42,7 +44,7 @@ function startHealthServer() {
     }),
     setMode: async mode => { currentMode = await botSettings.setMode(mode); }
   });
-  const server = http.createServer(async (req, res) => {
+  healthServer = http.createServer(async (req, res) => {
     try {
       if (await adminHandler(req, res)) return;
     } catch (error) {
@@ -59,7 +61,7 @@ function startHealthServer() {
     res.writeHead(online ? 200 : 503, { 'content-type': 'application/json; charset=utf-8' });
     res.end(JSON.stringify({ status: online ? 'online' : 'starting', bot: config.botName, mode: currentMode }));
   });
-  server.listen(config.port, '0.0.0.0', () => logger.info({ port: config.port }, 'Health server ready'));
+  healthServer.listen(config.port, '0.0.0.0', () => logger.info({ port: config.port }, 'Health server ready'));
 }
 
 async function sendText(jid, text, quoted) {
@@ -487,7 +489,7 @@ async function handleMessage(message) {
 }
 
 async function startBot() {
-  if (reconnecting) return;
+  if (reconnecting || shuttingDown) return;
   reconnecting = true;
 
   try {
@@ -549,7 +551,7 @@ async function startBot() {
 
       if (update.connection === 'close') {
         const status = update.lastDisconnect?.error?.output?.statusCode;
-        const shouldReconnect = status !== DisconnectReason.loggedOut;
+        const shouldReconnect = status !== DisconnectReason.loggedOut && !shuttingDown;
         logger.warn({ status, shouldReconnect }, 'WhatsApp connection closed');
         reconnecting = false;
         if (shouldReconnect && !reconnectTimer) {
@@ -599,6 +601,31 @@ storage.checkRuntimeStorage({
   process.exitCode = 1;
 });
 
+async function shutdown(signal) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  logger.info({ signal }, 'Graceful shutdown started.');
+  if (reconnectTimer) clearTimeout(reconnectTimer);
+  try {
+    if (socket) socket.end(new Error('Process is shutting down.'));
+  } catch (error) {
+    logger.warn({ error }, 'Could not close WhatsApp socket cleanly.');
+  }
+  if (healthServer?.listening) {
+    await new Promise(resolve => {
+      const timeout = setTimeout(resolve, 5000);
+      timeout.unref();
+      healthServer.close(() => {
+        clearTimeout(timeout);
+        resolve();
+      });
+    });
+  }
+  process.exit(0);
+}
+
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));
 process.on('unhandledRejection', error => logger.error({ error }, 'Unhandled rejection'));
 process.on('uncaughtException', error => {
   logger.fatal({ error }, 'Uncaught exception');

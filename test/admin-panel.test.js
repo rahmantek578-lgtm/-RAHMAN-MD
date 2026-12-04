@@ -53,3 +53,30 @@ test('allows a valid admin token and returns status', async () => {
   assert.equal(res.statusCode, 200);
   assert.deepEqual(JSON.parse(res.body), { status: 'online' });
 });
+
+
+test('lists and removes multi-account sessions through the authenticated panel', async () => {
+  const token = 'b'.repeat(40);
+  let removed = '';
+  const handler = createAdminPanel({
+    token,
+    getStatus: () => ({ status: 'online' }),
+    setMode: async () => {},
+    getSessions: () => [{ id: '12345678-1234-1234-1234-123456789abc', phoneNumber: '93700123456', status: 'online' }],
+    removeSession: async id => { removed = id; return true; }
+  });
+  const listRes = makeResponse();
+  const listReq = makeRequest(token);
+  listReq.url = '/admin/api/sessions';
+  await handler(listReq, listRes);
+  assert.equal(listRes.statusCode, 200);
+  assert.equal(JSON.parse(listRes.body).sessions.length, 1);
+
+  const deleteRes = makeResponse();
+  const deleteReq = makeRequest(token);
+  deleteReq.url = '/admin/api/sessions/12345678-1234-1234-1234-123456789abc';
+  deleteReq.method = 'DELETE';
+  await handler(deleteReq, deleteRes);
+  assert.equal(deleteRes.statusCode, 200);
+  assert.equal(removed, '12345678-1234-1234-1234-123456789abc');
+});

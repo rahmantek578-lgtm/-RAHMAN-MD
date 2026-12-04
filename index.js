@@ -8,6 +8,7 @@ const moderation = require('./moderation');
 const botSettings = require('./bot-settings');
 const extraCommands = require('./extra-commands');
 const { createAdminPanel } = require('./admin-panel');
+const mediaTools = require('./media-tools');
 
 
 const logger = pino({ level: process.env.LOG_LEVEL || 'info' });
@@ -200,7 +201,44 @@ async function handleMessage(message) {
     return sendText(jid, answer + (model ? '\n\n— ' + provider + ' / ' + model : ''), message);
   }
 
-    if (command === 'sticker' || command === 's') {
+
+  if (command === 'download' || command === 'dl') {
+    const url = args[0];
+    if (!url) return sendText(jid, 'روش: .download پیوند مستقیم فایل\\nUsage: .download direct-file-URL', message);
+    try {
+      const file = await mediaTools.downloadDirect(url);
+      await socket.sendMessage(jid, {
+        document: file.buffer, mimetype: file.mimetype,
+        fileName: file.filename || 'RAHMAN-MD-media'
+      }, { quoted: message });
+    } catch (error) {
+      return sendText(jid, '❌ ' + error.message, message);
+    }
+    return;
+  }
+
+  if (command === 'bgremove' || command === 'nobg') {
+    if (!downloadMediaMessageFn) return sendText(jid, 'ابزار رسانه آماده نیست. / Media module is not ready.', message);
+    const context = message.message.extendedTextMessage?.contextInfo;
+    const quoted = context?.quotedMessage ? {
+      key: { remoteJid: jid, id: context.stanzaId, participant: context.participant },
+      message: context.quotedMessage
+    } : null;
+    const mediaMessage = message.message.imageMessage ? message : quoted;
+    if (!mediaMessage?.message?.imageMessage) {
+      return sendText(jid, 'روی یک عکس پاسخ بده و .bgremove بفرست.\\nReply to an image and send .bgremove.', message);
+    }
+    try {
+      const imageBuffer = await downloadMediaMessageFn(mediaMessage, 'buffer', {}, { logger });
+      const output = await mediaTools.removeBackground(imageBuffer, 'rahman-image.png');
+      await socket.sendMessage(jid, { image: output, mimetype: 'image/png', caption: '✅ پس‌زمینه حذف شد / Background removed' }, { quoted: message });
+    } catch (error) {
+      return sendText(jid, '❌ ' + error.message, message);
+    }
+    return;
+  }
+
+  if (command === 'sticker' || command === 's') {
     if (!downloadMediaMessageFn || !StickerClass) {
       return sendText(jid, 'ابزار استیکر هنوز بارگذاری نشده است. / Sticker module is not ready.', message);
     }
@@ -272,7 +310,9 @@ async function handleMessage(message) {
       '│ .menu — منو / Menu',
       '│ .ping — وضعیت / Status',
       '│ .runtime — زمان فعالیت / Uptime',
-      '│ .sticker — ساخت استیکر از عکس/ویدیو / Create sticker',
+      '│ .sticker — ساخت استیکر / Create sticker',
+      '│ .bgremove — حذف پس‌زمینه عکس / Remove image background',
+      '│ .download — دریافت پیوند مستقیم رسانه / Download direct media link',
       '│ .del / .پاکسازی — حذف پیام پاسخ‌داده‌شده / Delete replied message',
       '│ .ai [text] — سرویس پیش‌فرض / Default AI',
       '│ .gpt [text] — OpenAI-compatible',
@@ -318,7 +358,7 @@ async function handleMessage(message) {
       'پیشوند / Prefix: ' + config.prefix,
       '',
       'دستیار AI: ' + (ai.isConfigured() ? 'آماده / configured (' + ai.defaultProvider + ')' : 'تنظیم نشده / not configured'),
-      'دانلودر و حذف پس‌زمینه هنوز فعال نیستند. / Downloader and background removal are not enabled yet.'
+      'دانلود رسانه نیازمند دامنه مجاز و حذف پس‌زمینه نیازمند کلید سرویس است. / Media tools require trusted domains and an API key.'
     ].join('\n');
     return sendText(jid, menu, message);
   }

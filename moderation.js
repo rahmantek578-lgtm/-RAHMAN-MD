@@ -127,12 +127,18 @@ async function removeMessage(socket, message) {
 }
 
 async function reject(socket, message, text, reason) {
+  // A failed delete must never allow a blocked message to continue into command handling.
+  // Report the moderation decision even when WhatsApp permissions prevent deletion.
   const deleted = await removeMessage(socket, message);
-  if (deleted) {
-    await socket.sendMessage(message.key.remoteJid, { text });
-    return { blocked: true, reason };
+  const notice = deleted
+    ? text
+    : text + '\\n⚠️ ربات نتوانست پیام را حذف کند؛ دسترسی مدیر گروه را بررسی کنید.\\n⚠️ The bot could not delete the message; check its group-admin permissions.';
+  try {
+    await socket.sendMessage(message.key.remoteJid, { text: notice });
+  } catch {
+    // Keep the message blocked in the handler even if the notice cannot be sent.
   }
-  return { blocked: false, reason: reason + '-delete-failed' };
+  return { blocked: true, reason: deleted ? reason : reason + '-delete-failed' };
 }
 
 function isValidWebp(buffer) {

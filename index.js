@@ -156,9 +156,6 @@ async function handleMessage(message) {
   const args = parts;
   if (!command) return;
 
-  const senderJid = message.key.participant || jid;
-  const owner = isOwner(senderJid);
-
   if (currentMode === 'private' && !owner) {
     return sendText(jid, '🔒 ربات در حالت خصوصی است.\n🔒 Bot is in private mode.', message);
   }

@@ -410,7 +410,7 @@ async function handleMessage(message) {
       (state[key] ? '🟢 روشن / ON' : '⚪ خاموش / OFF') + ' — ' + label
     );
     lines.push('📚 واژه‌های فیلترشده / Filtered words: ' + state.blockedWords.length);
-    return sendText(jid, '🛡️ وضعیت امنیت گروه / Group protection status\\n' + lines.join('\\n'), message);
+    return sendText(jid, '🛡️ وضعیت امنیت گروه / Group protection status\n' + lines.join('\n'), message);
   }
 
   if (['antilink', 'antispam', 'welcome', 'goodbye', 'antistickerbroken', 'badword', 'antiflood', 'antigif', 'antivideo'].includes(command)) {

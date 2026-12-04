@@ -93,3 +93,10 @@ Only group admins or the configured owner can change these settings. The bot mus
 These settings are stored in `data/group-settings.json`. The host must provide persistent writable storage if settings should survive redeploys.
 
 Bot public/private mode is stored in `data/bot-settings.json` and restored at startup when the host has persistent storage.
+
+
+## AI provider configuration / تنظیم هوش مصنوعی
+
+Commands: `.ai`, `.gpt`, `.gemini`, `.deepseek`, `.claude`, `.grok`. Each provider command uses its own host environment variables. Set `AI_PROVIDER` for `.ai`; set the matching `*_BASE_URL`, `*_API_KEY`, and `*_MODEL` values for each service. Never commit API keys to GitHub. Gemini and Claude endpoints must support the OpenAI-compatible `/chat/completions` interface in this build.
+
+دستورهای هوش مصنوعی از تنظیمات جداگانه هر سرویس استفاده می‌کنند. کلیدهای API را فقط در بخش متغیرهای محرمانه هاست وارد کنید، نه در گیت‌هاب. در این نسخه، نشانی Gemini و Claude باید رابط سازگار با OpenAI داشته باشد.

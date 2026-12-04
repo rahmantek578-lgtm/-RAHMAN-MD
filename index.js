@@ -261,13 +261,15 @@ async function handleMessage(message) {
       '│ .link — لینک گروه / Group link',
       '│ .ginfo — اطلاعات گروه / Group info',
       '│ .antilink on|off — ضدلینک / Anti-link',
-      '│ .antispam on|off — ضداسپم / Anti-spam',\n      '│ .welcome on|off — خوش‌آمدگویی / Welcome',\n      '│ .goodbye on|off — خداحافظی / Goodbye',
+      '│ .antispam on|off — ضداسپم / Anti-spam',
+      '│ .welcome on|off — خوش‌آمدگویی / Welcome',
+      '│ .goodbye on|off — خداحافظی / Goodbye',
       '╰━━━━━━━━━━━━━━━━━━━━╯',
       'حالت / Mode: ' + currentMode,
       'پیشوند / Prefix: ' + config.prefix,
       '',
       'دستیار AI: ' + (aiConfigured ? 'آماده / configured (' + aiModel + ')' : 'تنظیم نشده / not configured'),
-      'استیکر و دانلودر هنوز فعال نشده‌اند. / Stickers and downloader are not enabled yet.'
+      'دانلودر و حذف پس‌زمینه هنوز فعال نیستند. / Downloader and background removal are not enabled yet.'
     ].join('\n');
     return sendText(jid, menu, message);
   }
@@ -315,8 +317,14 @@ async function handleMessage(message) {
         message
       );
     }
-    moderation.setProtection(jid, command, setting === 'on');
-    const label = command === 'antilink' ? 'ضدلینک / Anti-link' : 'ضداسپم / Anti-spam';
+    await moderation.setProtection(jid, command, setting === 'on');
+    const labels = {
+      antilink: 'ضدلینک / Anti-link',
+      antispam: 'ضداسپم / Anti-spam',
+      welcome: 'خوش‌آمدگویی / Welcome',
+      goodbye: 'خداحافظی / Goodbye'
+    };
+    const label = labels[command];
     return sendText(jid,
       (setting === 'on' ? '✅ فعال شد: ' : '❎ غیرفعال شد: ') + label,
       message
@@ -359,7 +367,14 @@ async function startBot() {
       syncFullHistory: false
     });
 
-    socket.ev.on('creds.update', auth.saveCreds);\n\n    socket.ev.on('group-participants.update', async update => {\n      try { await moderation.handleParticipantsUpdate(socket, update); }\n      catch (error) { logger.error({ error }, 'Group participant event failed'); }\n    });
+    socket.ev.on('creds.update', auth.saveCreds);
+    socket.ev.on('group-participants.update', async update => {
+      try {
+        await moderation.handleParticipantsUpdate(socket, update);
+      } catch (error) {
+        logger.error({ error }, 'Group participant event failed');
+      }
+    });
 
     socket.ev.on('connection.update', async update => {
       if (update.connection === 'open') {
@@ -426,7 +441,10 @@ async function startBot() {
 }
 
 startHealthServer();
-startBot().catch(error => {
+moderation.loadSettings().then(() => {
+  logger.info('Saved group settings loaded.');
+  return startBot();
+}).catch(error => {
   logger.error({ error }, 'Bot startup failed');
   process.exitCode = 1;
 });

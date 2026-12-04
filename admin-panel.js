@@ -25,7 +25,7 @@ function createAdminPanel({ token, getStatus, setMode }) {
       return res.end(PAGE);
     }
     if (!req.url.startsWith('/admin/api/')) return false;
-    const supplied = String(req.headers.authorization || '').replace(/^Bearer\\s+/i, '');
+    const supplied = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
     if (!token || !safeEqual(supplied, token)) {
       res.writeHead(401, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
       res.end(JSON.stringify({ error: 'دسترسی غیرمجاز / Unauthorized' }));

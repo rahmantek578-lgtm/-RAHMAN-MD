@@ -1,0 +1,47 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { isValidWebp, containsLink } = require('../moderation');
+
+function makeWebp() {
+  const chunkData = Buffer.alloc(10, 0);
+  const chunkHeader = Buffer.alloc(8);
+  chunkHeader.write('VP8 ', 0, 'ascii');
+  chunkHeader.writeUInt32LE(chunkData.length, 4);
+  const body = Buffer.concat([Buffer.from('WEBP'), chunkHeader, chunkData]);
+  const header = Buffer.alloc(8);
+  header.write('RIFF', 0, 'ascii');
+  header.writeUInt32LE(body.length, 4);
+  return Buffer.concat([header, body]);
+}
+
+test('accepts a structurally valid WebP RIFF container', () => {
+  assert.equal(isValidWebp(makeWebp()), true);
+});
+
+test('rejects a truncated WebP file', () => {
+  assert.equal(isValidWebp(makeWebp().subarray(0, 20)), false);
+});
+
+test('rejects an incorrect RIFF length', () => {
+  const file = makeWebp();
+  file.writeUInt32LE(file.length, 4);
+  assert.equal(isValidWebp(file), false);
+});
+
+test('rejects a chunk that extends beyond the file', () => {
+  const file = makeWebp();
+  file.writeUInt32LE(500, 16);
+  assert.equal(isValidWebp(file), false);
+});
+
+test('detects common WhatsApp, web and Telegram links', () => {
+  assert.equal(containsLink('visit https://example.com'), true);
+  assert.equal(containsLink('chat.whatsapp.com/abcdefgh'), true);
+  assert.equal(containsLink('t.me/example'), true);
+});
+
+test('does not flag ordinary text as a link', () => {
+  assert.equal(containsLink('سلام، حالت چطور است؟'), false);
+});

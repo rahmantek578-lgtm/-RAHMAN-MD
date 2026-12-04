@@ -50,7 +50,7 @@ function startHealthServer() {
   const adminHandler = createAdminPanel({
     token: config.adminToken,
     getStatus: () => ({
-      status: socket && socket.user ? 'online' : 'starting',
+      status: (socket && socket.user) || sessionManager.list().some(item => item.status === 'online') ? 'online' : 'waiting_for_pairing',
       bot: config.botName,
       mode: currentMode,
       ownerConfigured: Boolean(config.ownerNumber),
@@ -86,8 +86,8 @@ function startHealthServer() {
       return res.end(JSON.stringify({ error: 'Not found' }));
     }
     const online = Boolean((socket && socket.user) || sessionManager.list().some(item => item.status === 'online'));
-    res.writeHead(online ? 200 : 503, { 'content-type': 'application/json; charset=utf-8' });
-    res.end(JSON.stringify({ status: online ? 'online' : 'starting', bot: config.botName, mode: currentMode }));
+    res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+    res.end(JSON.stringify({ status: online ? 'online' : 'waiting_for_pairing', bot: config.botName, mode: currentMode, activeSessions: sessionManager.list().filter(item => item.status === 'online').length }));
   });
   healthServer.listen(config.port, '0.0.0.0', () => logger.info({ port: config.port }, 'Health server ready'));
 }

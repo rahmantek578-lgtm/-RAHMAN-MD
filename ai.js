@@ -15,7 +15,7 @@ function getConfig(provider = DEFAULT_PROVIDER) {
   const value = PROVIDERS[selected] || {};
   return {
     provider: selected,
-    endpoint: String(value.url || '').trim().replace(/\\/$/, ''),
+    endpoint: String(value.url || '').trim().replace(/\/$/, ''),
     apiKey: String(value.key || '').trim(),
     model: String(value.model || '').trim()
   };
@@ -25,7 +25,7 @@ async function askAI(prompt, provider = DEFAULT_PROVIDER) {
   const settings = getConfig(provider);
   const { endpoint, apiKey, model } = settings;
   if (!endpoint || !apiKey || !model) {
-    return 'این سرویس هوش مصنوعی تنظیم نشده است. کلید، نشانی و مدل آن را در متغیرهای محرمانه هاست وارد کن.\\nThis AI provider is not configured. Add its URL, API key and model to host secrets.';
+    return 'این سرویس هوش مصنوعی تنظیم نشده است. کلید، نشانی و مدل آن را در متغیرهای محرمانه هاست وارد کن.\nThis AI provider is not configured. Add its URL, API key and model to host secrets.';
   }
 
   const controller = new AbortController();
@@ -47,17 +47,17 @@ async function askAI(prompt, provider = DEFAULT_PROVIDER) {
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
       const reason = data.error?.message || ('HTTP ' + response.status);
-      return 'خطای سرویس ' + settings.provider + ': ' + reason + '\\n' + settings.provider + ' provider error: ' + reason;
+      return 'خطای سرویس ' + settings.provider + ': ' + reason + '\n' + settings.provider + ' provider error: ' + reason;
     }
     const answer = data.choices?.[0]?.message?.content;
     if (typeof answer !== 'string' || !answer.trim()) {
-      return 'پاسخ معتبری دریافت نشد.\\nNo valid response was returned.';
+      return 'پاسخ معتبری دریافت نشد.\nNo valid response was returned.';
     }
     return answer.trim().slice(0, 12000);
   } catch (error) {
     return error.name === 'AbortError'
-      ? 'زمان پاسخ هوش مصنوعی تمام شد. دوباره تلاش کن.\\nAI request timed out.'
-      : 'اتصال به سرویس ناموفق بود؛ تنظیمات را بررسی کن.\\nCould not reach the provider; check its settings.';
+      ? 'زمان پاسخ هوش مصنوعی تمام شد. دوباره تلاش کن.\nAI request timed out.'
+      : 'اتصال به سرویس ناموفق بود؛ تنظیمات را بررسی کن.\nCould not reach the provider; check its settings.';
   } finally {
     clearTimeout(timeout);
   }

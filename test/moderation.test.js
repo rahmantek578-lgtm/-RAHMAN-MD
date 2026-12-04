@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { isValidWebp, containsLink } = require('../moderation');
+const { isValidWebp, containsLink, getProtectionStatus } = require('../moderation');
 
 function makeWebp() {
   const chunkData = Buffer.alloc(10, 0);
@@ -44,4 +44,12 @@ test('detects common WhatsApp, web and Telegram links', () => {
 
 test('does not flag ordinary text as a link', () => {
   assert.equal(containsLink('سلام، حالت چطور است؟'), false);
+});
+
+test('returns a safe default protection status for a new group', () => {
+  const status = getProtectionStatus('test-group-status@g.us');
+  for (const key of ['antilink', 'antispam', 'antiflood', 'antistickerbroken', 'badword', 'antigif', 'antivideo', 'welcome', 'goodbye']) {
+    assert.equal(status[key], false);
+  }
+  assert.deepEqual(status.blockedWords, []);
 });

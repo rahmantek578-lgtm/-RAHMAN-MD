@@ -4,3 +4,6 @@ session/
 auth_info_baileys/
 *.log
 .DS_Store
+
+data/
+*.tmp

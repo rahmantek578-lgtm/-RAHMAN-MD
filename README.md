@@ -62,3 +62,15 @@ Run `npm run check` to perform JavaScript syntax checks.
 Session credentials are stored in `SESSION_DIR`. A temporary host may erase them after restart or redeploy; use private persistent storage. Never commit `.env` or session data. Do not expose pairing codes or session files to other people.
 
 This project uses an unofficial WhatsApp client library. Platform changes may interrupt connections or cause account restrictions. Use only with an account you own or are authorized to connect. This project is an independent implementation and does not contain another bot's private or obfuscated source.
+
+
+## Group protection / محافظت گروه
+
+The bot includes opt-in anti-link and anti-spam protections:
+
+- `.antilink on` — delete ordinary members' messages containing common links.
+- `.antilink off` — disable anti-link protection.
+- `.antispam on` — detect rapid repeated messages (7 messages within 10 seconds) and delete the triggering message.
+- `.antispam off` — disable anti-spam protection.
+
+Only group admins or the configured owner can change these settings. The bot must be a group admin to delete other members' messages. Admins and the configured owner are exempt. These settings are currently kept in memory and reset when the bot restarts; persistent per-group settings are not implemented yet.

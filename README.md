@@ -30,7 +30,7 @@
 - `.antispam on|off`, `.antiflood on|off`
 - `.badword on|off`, `.filterword add|remove|list <word>`
 - `.antigif on|off`, `.antivideo on|off`
-- `.antistickerbroken on|off`
+- `.protection` یا `.security` — نمایش وضعیت همه محافظت‌های فعال گروه / Show all group protection states\n- `.antistickerbroken on|off`
 - `.welcome on|off`, `.goodbye on|off`
 
 ### رسانه | Media

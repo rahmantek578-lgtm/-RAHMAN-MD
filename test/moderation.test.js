@@ -111,3 +111,14 @@ test('keeps a rejected message blocked even if the warning cannot be sent', asyn
   assert.equal(result.blocked, true);
   assert.equal(result.reason, 'badword-delete-failed');
 });
+
+
+test('keeps group protection settings separate for different WhatsApp sessions', () => {
+  const first = getProtectionStatus('shared-group@g.us', 'account-one');
+  const second = getProtectionStatus('shared-group@g.us', 'account-two');
+  assert.equal(first.antilink, false);
+  assert.equal(second.antilink, false);
+  getSettings('shared-group@g.us', 'account-one').antilink = true;
+  assert.equal(getProtectionStatus('shared-group@g.us', 'account-one').antilink, true);
+  assert.equal(getProtectionStatus('shared-group@g.us', 'account-two').antilink, false);
+});

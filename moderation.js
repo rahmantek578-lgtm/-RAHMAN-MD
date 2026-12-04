@@ -24,7 +24,7 @@ function normalizeWords(value) {
     .replace(/[\u200B-\u200D\uFEFF]/g, ' ')
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim()
-    .replace(/\\s+/g, ' ');
+    .replace(/\s+/g, ' ');
 }
 
 function containsProfanity(text, customWords = []) {

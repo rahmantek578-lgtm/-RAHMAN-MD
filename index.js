@@ -3,7 +3,7 @@
 const http = require('node:http');
 const pino = require('pino');
 const config = require('./config');
-const { askAI, isConfigured: aiConfigured, model: aiModel } = require('./ai');
+const ai = require('./ai');
 const moderation = require('./moderation');
 const botSettings = require('./bot-settings');
 
@@ -164,16 +164,22 @@ async function handleMessage(message) {
     return sendText(jid, '🔒 ربات در حالت خصوصی است.\n🔒 Bot is in private mode.', message);
   }
 
-  if (['ai', 'gpt', 'chatgpt', 'gemini', 'deepseek', 'claude', 'grok'].includes(command)) {
+  const aiAliases = {
+    ai: ai.defaultProvider, gpt: 'openai', chatgpt: 'openai',
+    gemini: 'gemini', deepseek: 'deepseek', claude: 'claude', grok: 'grok'
+  };
+  if (Object.hasOwn(aiAliases, command)) {
     const prompt = args.join(' ').trim();
     if (!prompt) {
       return sendText(jid, 'پرسشت را بعد از دستور بنویس. مثال: .ai سلام\nWrite your question after the command. Example: .ai Hello', message);
     }
-    const answer = await askAI(prompt);
-    return sendText(jid, answer + (aiConfigured ? '\n\n— ' + aiModel : ''), message);
+    const provider = aiAliases[command];
+    const answer = await ai.askAI(prompt, provider);
+    const model = ai.getModel(provider);
+    return sendText(jid, answer + (model ? '\n\n— ' + provider + ' / ' + model : ''), message);
   }
 
-  if (command === 'sticker' || command === 's') {
+    if (command === 'sticker' || command === 's') {
     if (!downloadMediaMessageFn || !StickerClass) {
       return sendText(jid, 'ابزار استیکر هنوز بارگذاری نشده است. / Sticker module is not ready.', message);
     }
@@ -247,9 +253,12 @@ async function handleMessage(message) {
       '│ .runtime — زمان فعالیت / Uptime',
       '│ .sticker — ساخت استیکر از عکس/ویدیو / Create sticker',
       '│ .del — حذف پیام پاسخ‌داده‌شده / Delete replied message',
-      '│ .ai [متن] — هوش مصنوعی / AI',
-      '│ .gpt [متن] — دستیار هوشمند / AI assistant',
-      '│ .gemini [متن] — دستیار هوشمند / AI assistant',
+      '│ .ai [text] — سرویس پیش‌فرض / Default AI',
+      '│ .gpt [text] — OpenAI-compatible',
+      '│ .gemini [text] — Gemini API',
+      '│ .deepseek [text] — DeepSeek API',
+      '│ .claude [text] — Claude-compatible API',
+      '│ .grok [text] — xAI API',
       '│ .owner — مالک / Owner',
       '│ .mode public|private — حالت ربات / Bot mode',
       '├──〔 👥 مدیریت گروه / Group 〕',
@@ -269,7 +278,7 @@ async function handleMessage(message) {
       'حالت / Mode: ' + currentMode,
       'پیشوند / Prefix: ' + config.prefix,
       '',
-      'دستیار AI: ' + (aiConfigured ? 'آماده / configured (' + aiModel + ')' : 'تنظیم نشده / not configured'),
+      'دستیار AI: ' + (ai.isConfigured() ? 'آماده / configured (' + ai.defaultProvider + ')' : 'تنظیم نشده / not configured'),
       'دانلودر و حذف پس‌زمینه هنوز فعال نیستند. / Downloader and background removal are not enabled yet.'
     ].join('\n');
     return sendText(jid, menu, message);

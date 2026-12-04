@@ -40,8 +40,19 @@ async function downloadDirect(urlText) {
   if (!ALLOWED_TYPES.has(type)) throw new Error('نوع فایل پشتیبانی نمی‌شود. / Unsupported media type.');
   const length = Number(response.headers.get('content-length') || 0);
   if (length > MAX_DOWNLOAD_BYTES) throw new Error('فایل بزرگ‌تر از ۱۶ مگابایت است. / File exceeds 16 MB.');
-  const buffer = Buffer.from(await response.arrayBuffer());
-  if (!buffer.length || buffer.length > MAX_DOWNLOAD_BYTES) throw new Error('اندازه فایل مجاز نیست. / Invalid file size.');
+  const chunks = [];
+  let total = 0;
+  if (!response.body) throw new Error('محتوای فایل دریافت نشد. / Empty response body.');
+  for await (const chunk of response.body) {
+    total += chunk.length;
+    if (total > MAX_DOWNLOAD_BYTES) {
+      await response.body.cancel().catch(() => {});
+      throw new Error('فایل بزرگ‌تر از ۱۶ مگابایت است. / File exceeds 16 MB.');
+    }
+    chunks.push(Buffer.from(chunk));
+  }
+  if (!total) throw new Error('فایل خالی است. / Empty file.');
+  const buffer = Buffer.concat(chunks, total);
   return { buffer, mimetype: type, filename: (url.pathname.split('/').pop() || 'media').slice(0, 100) };
 }
 

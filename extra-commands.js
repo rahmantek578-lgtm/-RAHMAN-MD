@@ -1,0 +1,173 @@
+'use strict';
+
+function safeCalculate(expression) {
+  const input = String(expression || '').replace(/,/g, '').trim();
+  if (!input || input.length > 100 || !/^[0-9+*/().%\s-]+$/.test(input)) {
+    throw new Error('Only basic arithmetic is supported');
+  }
+  let index = 0;
+  function spaces() { while (/\s/.test(input[index] || '')) index++; }
+  function primary() {
+    spaces();
+    if (input[index] === '(') {
+      index++;
+      const value = addSub();
+      spaces();
+      if (input[index++] !== ')') throw new Error('Missing closing parenthesis');
+      return value;
+    }
+    const start = index;
+    while (/[0-9.]/.test(input[index] || '')) index++;
+    if (start === index) throw new Error('Expected a number');
+    const token = input.slice(start, index);
+    if ((token.match(/\./g) || []).length > 1) throw new Error('Invalid number');
+    const value = Number(token);
+    if (!Number.isFinite(value)) throw new Error('Invalid number');
+    return value;
+  }
+  function unary() {
+    spaces();
+    if (input[index] === '+') { index++; return unary(); }
+    if (input[index] === '-') { index++; return -unary(); }
+    return primary();
+  }
+  function mulDiv() {
+    let value = unary();
+    while (true) {
+      spaces();
+      const op = input[index];
+      if (!['*', '/', '%'].includes(op)) return value;
+      index++;
+      const right = unary();
+      if ((op === '/' || op === '%') && right === 0) throw new Error('Division by zero');
+      value = op === '*' ? value * right : op === '/' ? value / right : value % right;
+    }
+  }
+  function addSub() {
+    let value = mulDiv();
+    while (true) {
+      spaces();
+      const op = input[index];
+      if (op !== '+' && op !== '-') return value;
+      index++;
+      const right = mulDiv();
+      value = op === '+' ? value + right : value - right;
+    }
+  }
+  const result = addSub();
+  spaces();
+  if (index !== input.length || !Number.isFinite(result)) throw new Error('Invalid expression');
+  return Number(result.toPrecision(12));
+}
+
+async function handle({ command, args, message, jid, senderJid, socket, config, isOwner, sendText }) {
+  const groupOnly = ['jid', 'id', 'admins', 'setname', 'setdesc', 'revoke', 'poll', 'groupopen', 'groupclose'];
+  if (!groupOnly.includes(command) && !['calc', 'time', 'date', 'alive', 'repo', 'support'].includes(command)) return false;
+  const isGroup = jid.endsWith('@g.us');
+  const requireGroup = async () => {
+    if (isGroup) return true;
+    await sendText(jid, 'این دستور فقط در گروه کار می‌کند.\nThis command works in groups only.', message);
+    return false;
+  };
+  const requireAdmin = async () => {
+    if (!await requireGroup()) return false;
+    const metadata = await socket.groupMetadata(jid);
+    const sender = metadata.participants.find(p => p.id === senderJid);
+    const bot = metadata.participants.find(p => p.id === socket.user.id);
+    if (!sender?.admin && !isOwner) {
+      await sendText(jid, '⛔ فقط مدیر گروه مجاز است.\n⛔ Group admins only.', message);
+      return false;
+    }
+    if (!bot?.admin && ['setname', 'setdesc', 'revoke', 'groupopen', 'groupclose'].includes(command)) {
+      await sendText(jid, 'ربات باید مدیر گروه باشد.\nThe bot must be a group admin.', message);
+      return false;
+    }
+    return true;
+  };
+
+  if (command === 'calc') {
+    try {
+      const result = safeCalculate(args.join(' '));
+      return sendText(jid, '🧮 نتیجه: ' + result + '\n🧮 Result: ' + result, message).then(() => true);
+    } catch {
+      await sendText(jid, 'فرمول معتبر نیست. نمونه: .calc (12+8)*3\nInvalid expression. Example: .calc (12+8)*3', message);
+      return true;
+    }
+  }
+  if (command === 'time' || command === 'date') {
+    const now = new Date();
+    const value = command === 'time'
+      ? now.toLocaleTimeString('en-GB', { timeZone: process.env.TIME_ZONE || 'UTC' })
+      : now.toLocaleDateString('en-CA', { timeZone: process.env.TIME_ZONE || 'UTC' });
+    await sendText(jid, (command === 'time' ? '🕒 ساعت / Time: ' : '📅 تاریخ / Date: ') + value, message);
+    return true;
+  }
+  if (command === 'alive') {
+    await sendText(jid, '✅ RAHMAN-MD فعال است.\n✅ RAHMAN-MD is running.', message);
+    return true;
+  }
+  if (command === 'repo') {
+    await sendText(jid, '📦 RAHMAN-MD GitHub:\nhttps://github.com/rahmantek578-lgtm/-RAHMAN-MD', message);
+    return true;
+  }
+  if (command === 'support') {
+    await sendText(jid, 'برای راهنمایی از دستور .menu استفاده کن.\nUse .menu to view available commands.', message);
+    return true;
+  }
+  if (command === 'jid' || command === 'id') {
+    await sendText(jid, '🆔 Chat ID: ' + jid + '\n👤 Sender ID: ' + senderJid, message);
+    return true;
+  }
+  if (command === 'admins') {
+    if (!await requireGroup()) return true;
+    const metadata = await socket.groupMetadata(jid);
+    const admins = metadata.participants.filter(p => p.admin);
+    const mentions = admins.map(p => p.id);
+    await socket.sendMessage(jid, {
+      text: '👮 مدیران گروه / Group admins:\n' + admins.map(p => '• @' + p.id.split('@')[0]).join('\n'),
+      mentions
+    }, { quoted: message });
+    return true;
+  }
+  if (command === 'setname' || command === 'setdesc' || command === 'revoke' || command === 'groupopen' || command === 'groupclose') {
+    if (!await requireAdmin()) return true;
+    if (command === 'setname') {
+      const value = args.join(' ').trim().slice(0, 100);
+      if (!value) { await sendText(jid, 'نام جدید را بنویس.\nProvide a new group name.', message); return true; }
+      await socket.groupUpdateSubject(jid, value);
+      await sendText(jid, '✅ نام گروه تغییر کرد.\n✅ Group name updated.', message);
+    } else if (command === 'setdesc') {
+      const value = args.join(' ').trim().slice(0, 500);
+      if (!value) { await sendText(jid, 'توضیحات جدید را بنویس.\nProvide a group description.', message); return true; }
+      await socket.groupUpdateDescription(jid, value);
+      await sendText(jid, '✅ توضیحات گروه تغییر کرد.\n✅ Group description updated.', message);
+    } else if (command === 'revoke') {
+      const code = await socket.groupRevokeInvite(jid);
+      await sendText(jid, '🔒 لینک قبلی باطل شد.\n🔒 Previous invite link revoked.\nhttps://chat.whatsapp.com/' + code, message);
+    } else {
+      await socket.groupSettingUpdate(jid, command === 'groupclose' ? 'announcement' : 'not_announcement');
+      await sendText(jid, command === 'groupclose'
+        ? '🔒 گروه بسته شد؛ فقط مدیران پیام می‌دهند.\n🔒 Group closed; only admins can message.'
+        : '🔓 گروه باز شد.\n🔓 Group opened.', message);
+    }
+    return true;
+  }
+  if (command === 'poll') {
+    if (!await requireAdmin()) return true;
+    const raw = args.join(' ').split('|').map(x => x.trim()).filter(Boolean);
+    if (raw.length < 3) {
+      await sendText(jid, 'روش: .poll پرسش | گزینه اول | گزینه دوم\nUsage: .poll Question | Option 1 | Option 2', message);
+      return true;
+    }
+    const [name, ...values] = raw;
+    if (values.length > 12 || name.length > 200 || values.some(v => v.length > 100)) {
+      await sendText(jid, 'تعداد یا طول گزینه‌ها بیش از حد است.\nToo many or too-long poll options.', message);
+      return true;
+    }
+    await socket.sendMessage(jid, { poll: { name, values, selectableCount: 1 } }, { quoted: message });
+    return true;
+  }
+  return false;
+}
+
+module.exports = { handle, safeCalculate };

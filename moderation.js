@@ -132,7 +132,7 @@ async function reject(socket, message, text, reason) {
   const deleted = await removeMessage(socket, message);
   const notice = deleted
     ? text
-    : text + '\\n⚠️ ربات نتوانست پیام را حذف کند؛ دسترسی مدیر گروه را بررسی کنید.\\n⚠️ The bot could not delete the message; check its group-admin permissions.';
+    : text + '\n⚠️ ربات نتوانست پیام را حذف کند؛ دسترسی مدیر گروه را بررسی کنید.\n⚠️ The bot could not delete the message; check its group-admin permissions.';
   try {
     await socket.sendMessage(message.key.remoteJid, { text: notice });
   } catch {
@@ -247,14 +247,17 @@ async function inspect({ socket, message, body, isOwner, downloadMediaMessage })
     if (recent.length >= limit) {
       const deleted = await removeMessage(socket, message);
       recentMessages.set(key, []);
-      if (deleted) {
+      try {
         await socket.sendMessage(groupJid, {
-          text: state.antiflood
+          text: (state.antiflood
             ? '🌊 هشدار ضدفلود: ارسال سریع پیام متوقف شد.\n🌊 Anti-flood: rapid messages are blocked.'
-            : '⚠️ هشدار ضداسپم: لطفاً پیام‌های پیاپی نفرستید.\n⚠️ Anti-spam: please avoid rapid repeated messages.'
+            : '⚠️ هشدار ضداسپم: لطفاً پیام‌های پیاپی نفرستید.\n⚠️ Anti-spam: please avoid rapid repeated messages.') +
+            (deleted ? '' : '\n⚠️ حذف پیام ممکن نشد؛ دسترسی مدیر گروه را بررسی کنید. / Could not delete the message; check bot admin permissions.')
         });
-        return { blocked: true, reason: state.antiflood ? 'antiflood' : 'antispam' };
+      } catch {
+        // The moderation decision still blocks this message.
       }
+      return { blocked: true, reason: (state.antiflood ? 'antiflood' : 'antispam') + (deleted ? '' : '-delete-failed') };
     }
     if (recentMessages.size > 5000) {
       for (const [entry, times] of recentMessages) {
@@ -283,4 +286,4 @@ async function handleParticipantsUpdate(socket, update) {
   }
 }
 
-module.exports = { inspect, setProtection, updateBlockedWord, getSettings, getProtectionStatus, loadSettings, handleParticipantsUpdate, isValidWebp, isDecodableWebp, containsLink, containsProfanity, BUILTIN_PROFANITY };
+module.exports = { inspect, reject, setProtection, updateBlockedWord, getSettings, getProtectionStatus, loadSettings, handleParticipantsUpdate, isValidWebp, isDecodableWebp, containsLink, containsProfanity, BUILTIN_PROFANITY };

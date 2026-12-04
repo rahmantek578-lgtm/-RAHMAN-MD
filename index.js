@@ -1,6 +1,7 @@
 'use strict';
 
 const http = require('node:http');
+const { AsyncLocalStorage } = require('node:async_hooks');
 const pino = require('pino');
 const config = require('./config');
 const ai = require('./ai');
@@ -10,6 +11,9 @@ const extraCommands = require('./extra-commands');
 const { createAdminPanel } = require('./admin-panel');
 const mediaTools = require('./media-tools');
 const storage = require('./storage');
+const sessionManager = require('./session-manager');
+const { createPairPanel } = require('./pair-panel');
+const sessionContext = new AsyncLocalStorage();
 
 
 const logger = pino({ level: process.env.LOG_LEVEL || 'info' });
@@ -28,8 +32,18 @@ function normalizeJid(jid = '') {
   return String(jid).split('@')[0].split(':')[0].replace(/[^0-9]/g, '');
 }
 
+function getContext() { return sessionContext.getStore() || null; }
+function getCurrentSocket() { return getContext()?.socket || socket; }
+function getCurrentMode() { return getContext()?.mode || currentMode; }
+async function setCurrentMode(mode) {
+  const context = getContext();
+  if (context) { context.mode = mode; await sessionManager.setMode(context.id, mode); return mode; }
+  currentMode = await botSettings.setMode(mode);
+  return currentMode;
+}
 function isOwner(jid) {
-  return Boolean(config.ownerNumber) && normalizeJid(jid) === config.ownerNumber;
+  const ownerNumber = getContext()?.ownerNumber || config.ownerNumber;
+  return Boolean(ownerNumber) && normalizeJid(jid) === ownerNumber;
 }
 
 function startHealthServer() {
@@ -44,8 +58,17 @@ function startHealthServer() {
     }),
     setMode: async mode => { currentMode = await botSettings.setMode(mode); }
   });
+  const pairHandler = createPairPanel({
+    createSession: (phone, owner) => sessionManager.create(
+      phone, owner,
+      (message, session) => sessionContext.run(session, () => handleMessage(message)),
+      (sessionSocket, update, session) => sessionContext.run(session, () => moderation.handleParticipantsUpdate(sessionSocket, update)),
+      logger
+    )
+  });
   healthServer = http.createServer(async (req, res) => {
     try {
+      if (await pairHandler(req, res)) return;
       if (await adminHandler(req, res)) return;
     } catch (error) {
       logger.error({ error }, 'Admin panel request failed');
@@ -65,7 +88,7 @@ function startHealthServer() {
 }
 
 async function sendText(jid, text, quoted) {
-  return socket.sendMessage(jid, { text }, quoted ? { quoted } : {});
+  return getCurrentSocket().sendMessage(jid, { text }, quoted ? { quoted } : {});
 }
 
 function getTargetJid(message) {
@@ -79,9 +102,9 @@ async function handleGroupCommand(command, message, jid, senderJid, args) {
     return true;
   }
 
-  const metadata = await socket.groupMetadata(jid);
+  const metadata = await getCurrentSocket().groupMetadata(jid);
   const sender = metadata.participants.find(p => p.id === senderJid);
-  const bot = metadata.participants.find(p => p.id === socket.user.id);
+  const bot = metadata.participants.find(p => p.id === getCurrentSocket().user.id);
   const senderIsAdmin = Boolean(sender?.admin);
   const botIsAdmin = Boolean(bot?.admin);
 
@@ -101,7 +124,7 @@ async function handleGroupCommand(command, message, jid, senderJid, args) {
       return true;
     }
     const action = command === 'kick' ? 'remove' : command;
-    await socket.groupParticipantsUpdate(jid, [target], action);
+    await getCurrentSocket().groupParticipantsUpdate(jid, [target], action);
     const labels = {
       kick: 'عضو از گروه حذف شد. / Member removed.',
       promote: 'عضو مدیر شد. / Member promoted.',
@@ -116,7 +139,7 @@ async function handleGroupCommand(command, message, jid, senderJid, args) {
       await sendText(jid, 'ابتدا ربات را مدیر گروه کن.\nMake the bot a group admin first.', message);
       return true;
     }
-    await socket.groupSettingUpdate(jid, command === 'mute' ? 'announcement' : 'not_announcement');
+    await getCurrentSocket().groupSettingUpdate(jid, command === 'mute' ? 'announcement' : 'not_announcement');
     await sendText(
       jid,
       command === 'mute'
@@ -130,7 +153,7 @@ async function handleGroupCommand(command, message, jid, senderJid, args) {
   if (command === 'tagall') {
     const mentions = metadata.participants.map(p => p.id);
     const label = args.join(' ') || 'همه اعضا / Everyone';
-    await socket.sendMessage(jid, { text: '📢 ' + label, mentions });
+    await getCurrentSocket().sendMessage(jid, { text: '📢 ' + label, mentions });
     return true;
   }
 
@@ -139,7 +162,7 @@ async function handleGroupCommand(command, message, jid, senderJid, args) {
       await sendText(jid, 'ربات باید مدیر گروه باشد.\nThe bot must be a group admin.', message);
       return true;
     }
-    const code = await socket.groupInviteCode(jid);
+    const code = await getCurrentSocket().groupInviteCode(jid);
     await sendText(jid, '🔗 لینک گروه / Group link:\nhttps://chat.whatsapp.com/' + code, message);
     return true;
   }
@@ -186,7 +209,7 @@ async function handleMessage(message) {
   const args = parts;
   if (!command) return;
 
-  if (currentMode === 'private' && !owner) {
+  if (getCurrentMode() === 'private' && !owner) {
     return sendText(jid, '🔒 ربات در حالت خصوصی است.\n🔒 Bot is in private mode.', message);
   }
 
@@ -211,7 +234,7 @@ async function handleMessage(message) {
     if (!url) return sendText(jid, 'روش: .download پیوند مستقیم فایل\nUsage: .download direct-file-URL', message);
     try {
       const file = await mediaTools.downloadDirect(url);
-      await socket.sendMessage(jid, {
+      await getCurrentSocket().sendMessage(jid, {
         document: file.buffer, mimetype: file.mimetype,
         fileName: file.filename || 'RAHMAN-MD-media'
       }, { quoted: message });
@@ -235,7 +258,7 @@ async function handleMessage(message) {
     try {
       const imageBuffer = await downloadMediaMessageFn(mediaMessage, 'buffer', {}, { logger });
       const output = await mediaTools.removeBackground(imageBuffer, 'rahman-image.png');
-      await socket.sendMessage(jid, { image: output, mimetype: 'image/png', caption: '✅ پس‌زمینه حذف شد / Background removed' }, { quoted: message });
+      await getCurrentSocket().sendMessage(jid, { image: output, mimetype: 'image/png', caption: '✅ پس‌زمینه حذف شد / Background removed' }, { quoted: message });
     } catch (error) {
       return sendText(jid, '❌ ' + error.message, message);
     }
@@ -252,7 +275,7 @@ async function handleMessage(message) {
         remoteJid: jid,
         id: context.stanzaId,
         participant: context.participant,
-        fromMe: Boolean(context.participant && context.participant === socket.user.id)
+        fromMe: Boolean(context.participant && context.participant === getCurrentSocket().user.id)
       },
       message: context.quotedMessage
     } : null;
@@ -269,7 +292,7 @@ async function handleMessage(message) {
       pack: 'RAHMAN-MD', author: config.ownerName, type: 'default',
       quality: 80, maxDuration: 10, maxSize: 1024 * 1024
     });
-    await socket.sendMessage(jid, await sticker.toMessage(), { quoted: message });
+    await getCurrentSocket().sendMessage(jid, await sticker.toMessage(), { quoted: message });
     return;
   }
 
@@ -287,15 +310,15 @@ async function handleMessage(message) {
       return sendText(jid, 'روی پیامی پاسخ بده و سپس .del را بفرست.\nReply to a message, then send .del.', message);
     }
     if (jid.endsWith('@g.us')) {
-      const metadata = await socket.groupMetadata(jid);
-      const bot = metadata.participants.find(p => p.id === socket.user.id);
+      const metadata = await getCurrentSocket().groupMetadata(jid);
+      const bot = metadata.participants.find(p => p.id === getCurrentSocket().user.id);
       if (!bot?.admin && !context.fromMe) {
         return sendText(jid, 'برای حذف پیام دیگران، ربات باید مدیر گروه باشد.\nThe bot must be a group admin to delete other members’ messages.', message);
       }
     } else if (!context.fromMe) {
       return sendText(jid, 'در گفتگوی خصوصی فقط پیام خود ربات قابل حذف است.\nIn private chat, only the bot’s own message can be deleted.', message);
     }
-    await socket.sendMessage(jid, { delete: {
+    await getCurrentSocket().sendMessage(jid, { delete: {
       remoteJid: jid,
       id: context.stanzaId,
       participant: context.participant || undefined,
@@ -360,7 +383,7 @@ async function handleMessage(message) {
       '│ .antigif on|off — قفل GIF / GIF lock',
       '│ .antivideo on|off — قفل ویدیو / Video lock',
       '╰━━━━━━━━━━━━━━━━━━━━╯',
-      'حالت / Mode: ' + currentMode,
+      'حالت / Mode: ' + getCurrentMode(),
       'پیشوند / Prefix: ' + config.prefix,
       '',
       'دستیار AI: ' + (ai.isConfigured() ? 'آماده / configured (' + ai.defaultProvider + ')' : 'تنظیم نشده / not configured'),
@@ -386,7 +409,7 @@ async function handleMessage(message) {
     if (!['public', 'private'].includes(requested)) {
       return sendText(jid, 'روش استفاده: .mode public یا .mode private\nUsage: .mode public or .mode private', message);
     }
-    currentMode = await botSettings.setMode(requested);
+    await setCurrentMode(requested);
     return sendText(
       jid,
       requested === 'public'
@@ -423,7 +446,7 @@ async function handleMessage(message) {
     if (!jid.endsWith('@g.us')) {
       return sendText(jid, 'این دستور فقط در گروه کار می‌کند. / Groups only.', message);
     }
-    const metadata = await socket.groupMetadata(jid);
+    const metadata = await getCurrentSocket().groupMetadata(jid);
     const sender = metadata.participants.find(p => p.id === senderJid);
     if (!sender?.admin && !owner) {
       return sendText(jid, '⛔ فقط مدیر گروه می‌تواند این تنظیم را تغییر دهد. / Group admins only.', message);
@@ -452,7 +475,7 @@ async function handleMessage(message) {
 
   if (command === 'filterword' || command === 'فیلترکلمه') {
     if (!jid.endsWith('@g.us')) return sendText(jid, 'این دستور فقط در گروه است. / Groups only.', message);
-    const metadata = await socket.groupMetadata(jid);
+    const metadata = await getCurrentSocket().groupMetadata(jid);
     const sender = metadata.participants.find(p => p.id === senderJid);
     if (!sender?.admin && !owner) return sendText(jid, '⛔ فقط مدیر گروه مجاز است. / Group admins only.', message);
     const action = (args.shift() || '').toLowerCase();
@@ -593,6 +616,11 @@ storage.checkRuntimeStorage({
 }).then(async checked => {
   logger.info({ storage: checked.map(item => ({ path: item.path, writable: item.writable })) }, 'Runtime storage preflight passed.');
   const [, savedBotSettings] = await Promise.all([moderation.loadSettings(), botSettings.load()]);
+  await sessionManager.load(
+    (message, session) => sessionContext.run(session, () => handleMessage(message)),
+    (sessionSocket, update, session) => sessionContext.run(session, () => moderation.handleParticipantsUpdate(sessionSocket, update)),
+    logger
+  );
   currentMode = savedBotSettings.mode;
   logger.info({ mode: currentMode }, 'Saved bot settings loaded.');
   return startBot();
@@ -608,6 +636,7 @@ async function shutdown(signal) {
   if (reconnectTimer) clearTimeout(reconnectTimer);
   try {
     if (socket) socket.end(new Error('Process is shutting down.'));
+    await sessionManager.closeAll();
   } catch (error) {
     logger.warn({ error }, 'Could not close WhatsApp socket cleanly.');
   }

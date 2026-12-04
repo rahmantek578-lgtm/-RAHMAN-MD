@@ -3,6 +3,7 @@
 const http = require('node:http');
 const pino = require('pino');
 const config = require('./config');
+const { askAI, isConfigured: aiConfigured, model: aiModel } = require('./ai');
 
 const logger = pino({ level: process.env.LOG_LEVEL || 'info' });
 let currentMode = config.mode;
@@ -152,6 +153,15 @@ async function handleMessage(message) {
     return sendText(jid, '🔒 ربات در حالت خصوصی است.\n🔒 Bot is in private mode.', message);
   }
 
+  if (['ai', 'gpt', 'chatgpt', 'gemini', 'deepseek', 'claude', 'grok'].includes(command)) {
+    const prompt = args.join(' ').trim();
+    if (!prompt) {
+      return sendText(jid, 'پرسشت را بعد از دستور بنویس. مثال: .ai سلام\nWrite your question after the command. Example: .ai Hello', message);
+    }
+    const answer = await askAI(prompt);
+    return sendText(jid, answer + (aiConfigured ? '\\n\\n— ' + aiModel : ''), message);
+  }
+
   if (command === 'ping') {
     return sendText(jid, '🏓 PONG! RAHMAN-MD is active.\n🏓 ربات رحمان فعال است.', message);
   }
@@ -161,6 +171,9 @@ async function handleMessage(message) {
       '╭━━〔 🤖 RAHMAN-MD 〕━━╮',
       '│ .menu — منو / Menu',
       '│ .ping — وضعیت / Status',
+      '│ .ai [متن] — هوش مصنوعی / AI',
+      '│ .gpt [متن] — دستیار هوشمند / AI assistant',
+      '│ .gemini [متن] — دستیار هوشمند / AI assistant',
       '│ .owner — مالک / Owner',
       '│ .mode public|private — حالت ربات / Bot mode',
       '├──〔 👥 مدیریت گروه / Group 〕',
@@ -176,8 +189,8 @@ async function handleMessage(message) {
       'حالت / Mode: ' + currentMode,
       'پیشوند / Prefix: ' + config.prefix,
       '',
-      'هوش مصنوعی، استیکر و دانلودر هنوز در این نسخه فعال نشده‌اند.',
-      'AI, sticker and downloader features are not enabled in this build yet.'
+      'دستیار AI: ' + (aiConfigured ? 'آماده / configured (' + aiModel + ')' : 'تنظیم نشده / not configured'),
+      'استیکر و دانلودر هنوز فعال نشده‌اند. / Stickers and downloader are not enabled yet.'
     ].join('\n');
     return sendText(jid, menu, message);
   }

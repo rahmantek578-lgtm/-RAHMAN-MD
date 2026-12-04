@@ -1,57 +1,77 @@
 'use strict';
 
-const endpoint = (process.env.AI_BASE_URL || '').trim().replace(/\/$/, '');
-const apiKey = (process.env.AI_API_KEY || '').trim();
-const model = (process.env.AI_MODEL || '').trim();
+const PROVIDERS = {
+  openai: { url: process.env.OPENAI_BASE_URL || process.env.AI_BASE_URL, key: process.env.OPENAI_API_KEY || process.env.AI_API_KEY, model: process.env.OPENAI_MODEL || process.env.AI_MODEL },
+  gemini: { url: process.env.GEMINI_BASE_URL, key: process.env.GEMINI_API_KEY, model: process.env.GEMINI_MODEL },
+  deepseek: { url: process.env.DEEPSEEK_BASE_URL || 'https://api.deepseek.com/v1', key: process.env.DEEPSEEK_API_KEY, model: process.env.DEEPSEEK_MODEL || 'deepseek-chat' },
+  claude: { url: process.env.CLAUDE_BASE_URL, key: process.env.CLAUDE_API_KEY, model: process.env.CLAUDE_MODEL },
+  grok: { url: process.env.GROK_BASE_URL || 'https://api.x.ai/v1', key: process.env.GROK_API_KEY, model: process.env.GROK_MODEL || 'grok-2-latest' }
+};
 
-async function askAI(prompt) {
+const DEFAULT_PROVIDER = String(process.env.AI_PROVIDER || 'openai').toLowerCase();
+
+function getConfig(provider = DEFAULT_PROVIDER) {
+  const selected = PROVIDERS[provider] ? provider : DEFAULT_PROVIDER;
+  const value = PROVIDERS[selected] || {};
+  return {
+    provider: selected,
+    endpoint: String(value.url || '').trim().replace(/\\/$/, ''),
+    apiKey: String(value.key || '').trim(),
+    model: String(value.model || '').trim()
+  };
+}
+
+async function askAI(prompt, provider = DEFAULT_PROVIDER) {
+  const settings = getConfig(provider);
+  const { endpoint, apiKey, model } = settings;
   if (!endpoint || !apiKey || !model) {
-    return 'هوش مصنوعی هنوز تنظیم نشده است. مالک باید AI_BASE_URL، AI_API_KEY و AI_MODEL را در تنظیمات محرمانه هاست وارد کند.\nAI is not configured. The owner must set AI_BASE_URL, AI_API_KEY and AI_MODEL in the host secrets.';
+    return 'این سرویس هوش مصنوعی تنظیم نشده است. کلید، نشانی و مدل آن را در متغیرهای محرمانه هاست وارد کن.\\nThis AI provider is not configured. Add its URL, API key and model to host secrets.';
   }
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 45000);
-
   try {
     const response = await fetch(endpoint + '/chat/completions', {
       method: 'POST',
-      headers: {
-        'authorization': 'Bearer ' + apiKey,
-        'content-type': 'application/json'
-      },
+      headers: { authorization: 'Bearer ' + apiKey, 'content-type': 'application/json' },
       body: JSON.stringify({
         model,
         messages: [
-          {
-            role: 'system',
-            content: 'You are RAHMAN-MD assistant. Reply in the language used by the user. Be helpful, accurate, and safe.'
-          },
+          { role: 'system', content: 'You are RAHMAN-MD assistant. Reply in the language used by the user. Be helpful, accurate, and safe.' },
           { role: 'user', content: prompt }
         ],
         temperature: 0.7
       }),
       signal: controller.signal
     });
-
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
       const reason = data.error?.message || ('HTTP ' + response.status);
-      return 'خطا از سرویس هوش مصنوعی: ' + reason + '\nAI provider error: ' + reason;
+      return 'خطای سرویس ' + settings.provider + ': ' + reason + '\\n' + settings.provider + ' provider error: ' + reason;
     }
-
     const answer = data.choices?.[0]?.message?.content;
     if (typeof answer !== 'string' || !answer.trim()) {
-      return 'پاسخ معتبری از سرویس دریافت نشد.\nNo valid response was returned by the AI provider.';
+      return 'پاسخ معتبری دریافت نشد.\\nNo valid response was returned.';
     }
     return answer.trim().slice(0, 12000);
   } catch (error) {
-    if (error.name === 'AbortError') {
-      return 'زمان پاسخ هوش مصنوعی تمام شد. دوباره تلاش کن.\nAI request timed out. Please try again.';
-    }
-    return 'اتصال به سرویس هوش مصنوعی ناموفق بود. تنظیمات را بررسی کن.\nCould not reach the AI provider. Check its settings.';
+    return error.name === 'AbortError'
+      ? 'زمان پاسخ هوش مصنوعی تمام شد. دوباره تلاش کن.\\nAI request timed out.'
+      : 'اتصال به سرویس ناموفق بود؛ تنظیمات را بررسی کن.\\nCould not reach the provider; check its settings.';
   } finally {
     clearTimeout(timeout);
   }
 }
 
-module.exports = { askAI, isConfigured: Boolean(endpoint && apiKey && model), model };
+function isConfigured(provider = DEFAULT_PROVIDER) {
+  const value = getConfig(provider);
+  return Boolean(value.endpoint && value.apiKey && value.model);
+}
+
+module.exports = {
+  askAI,
+  isConfigured,
+  defaultProvider: DEFAULT_PROVIDER,
+  getModel: provider => getConfig(provider).model,
+  providers: Object.keys(PROVIDERS)
+};

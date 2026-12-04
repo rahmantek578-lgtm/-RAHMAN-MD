@@ -1,0 +1,176 @@
+'use strict';
+
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const { randomUUID } = require('node:crypto');
+
+const DATA_FILE = path.resolve(process.env.SESSIONS_FILE || 'data/sessions.json');
+const ROOT = path.resolve(process.env.SESSIONS_DIR || 'sessions');
+const MAX_SESSIONS = Math.max(1, Math.min(25, Number.parseInt(process.env.MAX_SESSIONS || '5', 10) || 5));
+const sessions = new Map();
+let saveQueue = Promise.resolve();
+let baileysPromise;
+
+function cleanNumber(value) {
+  return String(value || '').replace(/[^0-9]/g, '');
+}
+
+function publicSession(session) {
+  return {
+    id: session.id,
+    phoneNumber: session.phoneNumber,
+    status: session.status,
+    mode: session.mode,
+    createdAt: session.createdAt,
+    connectedAt: session.connectedAt || null
+  };
+}
+
+async function persist() {
+  const rows = [...sessions.values()].map(s => ({
+    id: s.id, phoneNumber: s.phoneNumber, ownerNumber: s.ownerNumber,
+    mode: s.mode, createdAt: s.createdAt
+  }));
+  saveQueue = saveQueue.then(async () => {
+    await fs.mkdir(path.dirname(DATA_FILE), { recursive: true });
+    const temp = DATA_FILE + '.tmp';
+    await fs.writeFile(temp, JSON.stringify(rows, null, 2), { mode: 0o600 });
+    await fs.rename(temp, DATA_FILE);
+  });
+  return saveQueue;
+}
+
+async function load(onMessage, onParticipants, logger) {
+  await fs.mkdir(ROOT, { recursive: true, mode: 0o700 });
+  let rows = [];
+  try { rows = JSON.parse(await fs.readFile(DATA_FILE, 'utf8')); }
+  catch (error) { if (error.code !== 'ENOENT') throw error; }
+  if (!Array.isArray(rows)) throw new Error('Invalid sessions registry file');
+  for (const row of rows.slice(0, MAX_SESSIONS)) {
+    if (!row || !/^[a-f0-9-]{36}$/i.test(row.id)) continue;
+    const phoneNumber = cleanNumber(row.phoneNumber);
+    if (!phoneNumber) continue;
+    const session = {
+      id: row.id, phoneNumber, ownerNumber: cleanNumber(row.ownerNumber),
+      mode: ['public', 'private'].includes(row.mode) ? row.mode : 'private',
+      createdAt: row.createdAt || new Date().toISOString(),
+      status: 'starting', socket: null, reconnectTimer: null,
+      onMessage, onParticipants, logger
+    };
+    sessions.set(session.id, session);
+    await connect(session);
+  }
+}
+
+async function getBaileys() {
+  if (!baileysPromise) baileysPromise = import('@whiskeysockets/baileys');
+  return baileysPromise;
+}
+
+async function connect(session) {
+  if (session.closing || session.socket) return;
+  const baileys = await getBaileys();
+  const makeWASocket = baileys.default;
+  const { useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion } = baileys;
+  const authDir = path.join(ROOT, session.id);
+  await fs.mkdir(authDir, { recursive: true, mode: 0o700 });
+  const auth = await useMultiFileAuthState(authDir);
+  const versionInfo = await fetchLatestBaileysVersion();
+  const socket = makeWASocket({
+    version: versionInfo.version, auth: auth.state,
+    logger: session.logger.child({ level: 'silent', sessionId: session.id }),
+    browser: ['RAHMAN-MD', 'Chrome', '1.0.0'],
+    markOnlineOnConnect: false, syncFullHistory: false
+  });
+  session.socket = socket;
+  session.status = auth.state.creds.registered ? 'connecting' : 'pairing';
+  socket.ev.on('creds.update', auth.saveCreds);
+  socket.ev.on('messages.upsert', async ({ messages, type }) => {
+    if (type !== 'notify') return;
+    for (const message of messages) {
+      try { await session.onMessage(message, session); }
+      catch (error) { session.logger.error({ error, sessionId: session.id }, 'Multi-session message handler failed'); }
+    }
+  });
+  socket.ev.on('group-participants.update', update => {
+    Promise.resolve(session.onParticipants(socket, update, session))
+      .catch(error => session.logger.error({ error, sessionId: session.id }, 'Multi-session participant handler failed'));
+  });
+  socket.ev.on('connection.update', update => {
+    if (update.connection === 'open') {
+      session.status = 'online';
+      session.connectedAt = new Date().toISOString();
+      session.logger.info({ sessionId: session.id }, 'Multi-session WhatsApp connected.');
+    }
+    if (update.connection === 'close') {
+      session.socket = null;
+      const status = update.lastDisconnect?.error?.output?.statusCode;
+      session.status = status === DisconnectReason.loggedOut ? 'loggedOut' : 'offline';
+      if (status !== DisconnectReason.loggedOut && !session.closing && !session.reconnectTimer) {
+        session.reconnectTimer = setTimeout(() => {
+          session.reconnectTimer = null;
+          connect(session).catch(error => session.logger.error({ error, sessionId: session.id }, 'Multi-session reconnect failed'));
+        }, 4000);
+      }
+    }
+  });
+  return { auth, socket };
+}
+
+async function create(phoneValue, ownerValue, onMessage, onParticipants, logger) {
+  const phoneNumber = cleanNumber(phoneValue);
+  const ownerNumber = cleanNumber(ownerValue);
+  if (!/^\d{8,15}$/.test(phoneNumber)) throw new Error('شماره واتساپ باید با کد کشور و ۸ تا ۱۵ رقم باشد. / Enter 8–15 digits including country code.');
+  if (ownerValue && !/^\d{8,15}$/.test(ownerNumber)) throw new Error('شماره مدیر نامعتبر است. / Invalid controller number.');
+  if (sessions.size >= MAX_SESSIONS) throw new Error('ظرفیت اتصال‌ها تکمیل است. / Session capacity reached.');
+  if ([...sessions.values()].some(s => s.phoneNumber === phoneNumber)) throw new Error('این شماره قبلاً اضافه شده است. / This number is already registered.');
+  const session = {
+    id: randomUUID(), phoneNumber, ownerNumber,
+    mode: 'private', createdAt: new Date().toISOString(),
+    status: 'starting', socket: null, reconnectTimer: null,
+    onMessage, onParticipants, logger
+  };
+  sessions.set(session.id, session);
+  await persist();
+  try {
+    const result = await connect(session);
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    if (result.auth.state.creds.registered || session.socket?.user) {
+      return { session: publicSession(session), pairingCode: null, message: 'این شماره از قبل متصل است. / This number is already linked.' };
+    }
+    const pairingCode = await result.socket.requestPairingCode(phoneNumber);
+    return { session: publicSession(session), pairingCode, message: 'کد را فقط در بخش Linked devices واتساپ وارد کن. / Enter the code only in WhatsApp Linked devices.' };
+  } catch (error) {
+    sessions.delete(session.id);
+    await fs.rm(path.join(ROOT, session.id), { recursive: true, force: true }).catch(() => {});
+    await persist();
+    throw error;
+  }
+}
+
+async function remove(id) {
+  const session = sessions.get(id);
+  if (!session) return false;
+  session.closing = true;
+  if (session.reconnectTimer) clearTimeout(session.reconnectTimer);
+  try { session.socket?.end(new Error('Session removed by owner')); } catch {}
+  sessions.delete(id);
+  await fs.rm(path.join(ROOT, id), { recursive: true, force: true });
+  await persist();
+  return true;
+}
+
+function list() { return [...sessions.values()].map(publicSession); }
+function get(id) { const s = sessions.get(id); return s ? publicSession(s) : null; }
+function getSession(id) { return sessions.get(id) || null; }
+function getMaxSessions() { return MAX_SESSIONS; }
+
+async function closeAll() {
+  for (const s of sessions.values()) {
+    s.closing = true;
+    if (s.reconnectTimer) clearTimeout(s.reconnectTimer);
+    try { s.socket?.end(new Error('Server shutting down')); } catch {}
+  }
+}
+
+module.exports = { load, create, remove, list, get, getSession, getMaxSessions, closeAll };

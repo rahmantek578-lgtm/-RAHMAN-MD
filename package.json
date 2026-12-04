@@ -6,7 +6,7 @@
   "type": "commonjs",
   "scripts": {
     "start": "node index.js",
-    "check": "node --check index.js && node --check config.js && node --check ai.js && node --check moderation.js && node --check bot-settings.js && node --test"
+    "check": "node --check index.js && node --check config.js && node --check ai.js && node --check moderation.js && node --check bot-settings.js && node --check extra-commands.js && node --test"
   },
   "engines": {
     "node": ">=20.9"

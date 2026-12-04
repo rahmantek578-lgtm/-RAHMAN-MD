@@ -3,93 +3,319 @@
 const http = require('node:http');
 const pino = require('pino');
 const config = require('./config');
+
 const logger = pino({ level: process.env.LOG_LEVEL || 'info' });
 let currentMode = config.mode;
 let socket;
+let pairingRequested = false;
+let reconnectTimer;
+let reconnecting = false;
 
 function normalizeJid(jid = '') {
   return String(jid).split('@')[0].split(':')[0].replace(/[^0-9]/g, '');
 }
+
 function isOwner(jid) {
   return Boolean(config.ownerNumber) && normalizeJid(jid) === config.ownerNumber;
 }
+
 function startHealthServer() {
   const server = http.createServer((req, res) => {
-    res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
-    res.end(JSON.stringify({ status: socket && socket.user ? 'online' : 'starting', bot: config.botName, mode: currentMode }));
+    if (req.url !== '/health') {
+      res.writeHead(404, { 'content-type': 'application/json; charset=utf-8' });
+      return res.end(JSON.stringify({ error: 'Not found' }));
+    }
+    const online = Boolean(socket && socket.user);
+    res.writeHead(online ? 200 : 503, { 'content-type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({ status: online ? 'online' : 'starting', bot: config.botName, mode: currentMode }));
   });
   server.listen(config.port, '0.0.0.0', () => logger.info({ port: config.port }, 'Health server ready'));
 }
+
+async function sendText(jid, text, quoted) {
+  return socket.sendMessage(jid, { text }, quoted ? { quoted } : {});
+}
+
+function getTargetJid(message) {
+  const context = message.message?.extendedTextMessage?.contextInfo;
+  return context?.mentionedJid?.[0] || context?.participant || null;
+}
+
+async function handleGroupCommand(command, message, jid, senderJid, args) {
+  if (!jid.endsWith('@g.us')) {
+    await sendText(jid, 'این دستور فقط در گروه کار می‌کند.\nThis command works in groups only.', message);
+    return true;
+  }
+
+  const metadata = await socket.groupMetadata(jid);
+  const sender = metadata.participants.find(p => p.id === senderJid);
+  const bot = metadata.participants.find(p => p.id === socket.user.id);
+  const senderIsAdmin = Boolean(sender?.admin);
+  const botIsAdmin = Boolean(bot?.admin);
+
+  if (!senderIsAdmin && !isOwner(senderJid)) {
+    await sendText(jid, '⛔ فقط مدیر گروه می‌تواند این دستور را اجرا کند.\n⛔ Group admins only.', message);
+    return true;
+  }
+
+  if (['kick', 'promote', 'demote'].includes(command)) {
+    const target = getTargetJid(message);
+    if (!target) {
+      await sendText(jid, 'کاربر را با @ منشن کن.\nMention a member with @.', message);
+      return true;
+    }
+    if (!botIsAdmin) {
+      await sendText(jid, 'ابتدا ربات را مدیر گروه کن.\nMake the bot a group admin first.', message);
+      return true;
+    }
+    const action = command === 'kick' ? 'remove' : command;
+    await socket.groupParticipantsUpdate(jid, [target], action);
+    const labels = {
+      kick: 'عضو از گروه حذف شد. / Member removed.',
+      promote: 'عضو مدیر شد. / Member promoted.',
+      demote: 'مدیریت عضو حذف شد. / Admin role removed.'
+    };
+    await sendText(jid, labels[command], message);
+    return true;
+  }
+
+  if (command === 'mute' || command === 'unmute') {
+    if (!botIsAdmin) {
+      await sendText(jid, 'ابتدا ربات را مدیر گروه کن.\nMake the bot a group admin first.', message);
+      return true;
+    }
+    await socket.groupSettingUpdate(jid, command === 'mute' ? 'announcement' : 'not_announcement');
+    await sendText(
+      jid,
+      command === 'mute'
+        ? '🔇 ارسال پیام فقط برای مدیران فعال شد.\n🔇 Only admins can send messages.'
+        : '🔊 ارسال پیام برای همه اعضا باز شد.\n🔊 All members can send messages.',
+      message
+    );
+    return true;
+  }
+
+  if (command === 'tagall') {
+    const mentions = metadata.participants.map(p => p.id);
+    const label = args.join(' ') || 'همه اعضا / Everyone';
+    await socket.sendMessage(jid, { text: '📢 ' + label, mentions });
+    return true;
+  }
+
+  if (command === 'link') {
+    if (!botIsAdmin) {
+      await sendText(jid, 'ربات باید مدیر گروه باشد.\nThe bot must be a group admin.', message);
+      return true;
+    }
+    const code = await socket.groupInviteCode(jid);
+    await sendText(jid, '🔗 لینک گروه / Group link:\nhttps://chat.whatsapp.com/' + code, message);
+    return true;
+  }
+
+  if (command === 'ginfo') {
+    await sendText(
+      jid,
+      '👥 ' + metadata.subject +
+      '\n📝 ' + (metadata.desc || 'بدون توضیحات / No description') +
+      '\n👤 اعضا / Members: ' + metadata.participants.length,
+      message
+    );
+    return true;
+  }
+
+  return false;
+}
+
 async function handleMessage(message) {
   if (!message.message || message.key.fromMe) return;
   const jid = message.key.remoteJid;
   if (!jid || jid === 'status@broadcast') return;
-  const body = message.message.conversation || message.message.extendedTextMessage?.text || message.message.imageMessage?.caption || '';
+
+  const body =
+    message.message.conversation ||
+    message.message.extendedTextMessage?.text ||
+    message.message.imageMessage?.caption ||
+    message.message.videoMessage?.caption ||
+    '';
   const input = body.trim();
   if (!input.startsWith(config.prefix)) return;
-  const parts = input.slice(config.prefix.length).trim().split(/\\s+/);
+
+  const parts = input.slice(config.prefix.length).trim().split(/\s+/);
   const command = (parts.shift() || '').toLowerCase();
   const args = parts;
-  const owner = isOwner(message.key.participant || jid);
+  if (!command) return;
+
+  const senderJid = message.key.participant || jid;
+  const owner = isOwner(senderJid);
+
   if (currentMode === 'private' && !owner) {
-    return socket.sendMessage(jid, { text: '🔒 ربات در حالت خصوصی است.\n🔒 Bot is in private mode.' }, { quoted: message });
+    return sendText(jid, '🔒 ربات در حالت خصوصی است.\n🔒 Bot is in private mode.', message);
   }
+
   if (command === 'ping') {
-    return socket.sendMessage(jid, { text: '🏓 PONG! RAHMAN-MD is active.\n🏓 ربات رحمان فعال است.' }, { quoted: message });
+    return sendText(jid, '🏓 PONG! RAHMAN-MD is active.\n🏓 ربات رحمان فعال است.', message);
   }
+
   if (command === 'menu' || command === 'help') {
-    const menu = '╭━━━〔 RAHMAN-MD 〕━━━╮\n┃ .menu  — Show menu\n┃ .ping  — Check bot status\n┃ .owner — Owner information\n┃ .mode public/private — Owner only\n╰━━━━━━━━━━━━━━━━━━╯\n\n╭━━━〔 منوی رحمان 〕━━━╮\n┃ .menu  — نمایش منو\n┃ .ping  — بررسی فعال بودن\n┃ .owner — اطلاعات مالک\n┃ .mode public/private — فقط مالک\n╰━━━━━━━━━━━━━━━━━━╯\n\nMode / حالت: ' + currentMode + '\nPrefix / پیشوند: ' + config.prefix;
-    return socket.sendMessage(jid, { text: menu }, { quoted: message });
+    const menu = [
+      '╭━━〔 🤖 RAHMAN-MD 〕━━╮',
+      '│ .menu — منو / Menu',
+      '│ .ping — وضعیت / Status',
+      '│ .owner — مالک / Owner',
+      '│ .mode public|private — حالت ربات / Bot mode',
+      '├──〔 👥 مدیریت گروه / Group 〕',
+      '│ .kick @user — حذف عضو / Remove member',
+      '│ .promote @user — مدیر کردن / Promote',
+      '│ .demote @user — حذف مدیریت / Demote',
+      '│ .mute — فقط مدیران پیام بدهند / Admins only',
+      '│ .unmute — بازکردن گروه / Open group',
+      '│ .tagall — تگ همه / Mention all',
+      '│ .link — لینک گروه / Group link',
+      '│ .ginfo — اطلاعات گروه / Group info',
+      '╰━━━━━━━━━━━━━━━━━━━━╯',
+      'حالت / Mode: ' + currentMode,
+      'پیشوند / Prefix: ' + config.prefix,
+      '',
+      'هوش مصنوعی، استیکر و دانلودر هنوز در این نسخه فعال نشده‌اند.',
+      'AI, sticker and downloader features are not enabled in this build yet.'
+    ].join('\n');
+    return sendText(jid, menu, message);
   }
+
   if (command === 'owner') {
-    return socket.sendMessage(jid, { text: '👑 ' + config.ownerName + '\n📞 ' + (config.ownerNumber || 'OWNER_NUMBER تنظیم نشده') }, { quoted: message });
+    return sendText(
+      jid,
+      '👑 ' + config.ownerName + '\n📞 ' +
+      (config.ownerNumber || 'OWNER_NUMBER تنظیم نشده / not set'),
+      message
+    );
   }
+
   if (command === 'mode') {
-    if (!owner) return socket.sendMessage(jid, { text: '⛔ فقط مالک می‌تواند حالت ربات را تغییر دهد.\n⛔ Only the owner can change the bot mode.' }, { quoted: message });
+    if (!owner) {
+      return sendText(jid, '⛔ فقط مالک می‌تواند حالت را تغییر دهد.\n⛔ Only the owner can change the mode.', message);
+    }
     const requested = (args[0] || '').toLowerCase();
-    if (!['public', 'private'].includes(requested)) return socket.sendMessage(jid, { text: 'Usage: .mode public OR .mode private\nروش استفاده: .mode public یا .mode private' }, { quoted: message });
+    if (!['public', 'private'].includes(requested)) {
+      return sendText(jid, 'روش استفاده: .mode public یا .mode private\nUsage: .mode public or .mode private', message);
+    }
     currentMode = requested;
-    return socket.sendMessage(jid, { text: requested === 'public' ? '🌐 حالت عمومی فعال شد.\n🌐 Public mode enabled.' : '🔒 حالت خصوصی فعال شد.\n🔒 Private mode enabled.' }, { quoted: message });
+    return sendText(
+      jid,
+      requested === 'public'
+        ? '🌐 حالت عمومی فعال شد.\n🌐 Public mode enabled.'
+        : '🔒 حالت خصوصی فعال شد.\n🔒 Private mode enabled.',
+      message
+    );
   }
-  return socket.sendMessage(jid, { text: '❔ دستور پیدا نشد: ' + config.prefix + command + '\nUnknown command. Use ' + config.prefix + 'menu' }, { quoted: message });
+
+  const groupCommands = ['kick', 'promote', 'demote', 'mute', 'unmute', 'tagall', 'link', 'ginfo'];
+  if (groupCommands.includes(command)) {
+    return handleGroupCommand(command, message, jid, senderJid, args);
+  }
+
+  return sendText(
+    jid,
+    '❔ دستور ناشناخته: ' + config.prefix + command +
+    '\nUnknown command. Use ' + config.prefix + 'menu',
+    message
+  );
 }
+
 async function startBot() {
-  const baileys = await import('@whiskeysockets/baileys');
-  const makeWASocket = baileys.default;
-  const useMultiFileAuthState = baileys.useMultiFileAuthState;
-  const DisconnectReason = baileys.DisconnectReason;
-  const fetchLatestBaileysVersion = baileys.fetchLatestBaileysVersion;
-  const auth = await useMultiFileAuthState(config.sessionDir);
-  const versionInfo = await fetchLatestBaileysVersion();
-  socket = makeWASocket({ version: versionInfo.version, auth: auth.state, logger: logger.child({ level: 'silent' }), browser: ['RAHMAN-MD', 'Chrome', '1.0.0'], markOnlineOnConnect: false, syncFullHistory: false });
-  socket.ev.on('creds.update', auth.saveCreds);
-  socket.ev.on('connection.update', async (update) => {
-    if (update.connection === 'open') logger.info('RAHMAN-MD connected successfully.');
-    if (update.connection === 'close') {
-      const status = update.lastDisconnect?.error?.output?.statusCode;
-      const reconnect = status !== DisconnectReason.loggedOut;
-      logger.warn({ status, reconnect }, 'WhatsApp connection closed');
-      if (reconnect) setTimeout(() => startBot().catch(err => logger.error(err)), 3000);
-    }
-    if (update.qr && !config.phoneNumber) {
-      const qrTerminal = await import('qrcode-terminal');
-      qrTerminal.default.generate(update.qr, { small: true });
-    }
-  });
-  socket.ev.on('messages.upsert', async ({ messages, type }) => {
-    if (type !== 'notify') return;
-    for (const message of messages) {
-      try { await handleMessage(message); } catch (error) { logger.error({ error }, 'Message handler failed'); }
-    }
-  });
-  if (config.phoneNumber && !auth.state.creds.registered) {
-    if (!/^\\d{8,15}$/.test(config.phoneNumber)) throw new Error('PHONE_NUMBER must contain 8-15 digits, country code included, without + or spaces.');
-    const pairingCode = await socket.requestPairingCode(config.phoneNumber);
-    logger.info('Pairing code generated. Keep it private and enter it only in WhatsApp Linked devices.');
-    console.log('\nRAHMAN-MD PAIRING CODE: ' + pairingCode + '\n');
+  if (reconnecting) return;
+  reconnecting = true;
+
+  try {
+    const baileys = await import('@whiskeysockets/baileys');
+    const makeWASocket = baileys.default;
+    const { useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion } = baileys;
+    const auth = await useMultiFileAuthState(config.sessionDir);
+    const versionInfo = await fetchLatestBaileysVersion();
+
+    socket = makeWASocket({
+      version: versionInfo.version,
+      auth: auth.state,
+      logger: logger.child({ level: 'silent' }),
+      browser: ['RAHMAN-MD', 'Chrome', '1.0.0'],
+      markOnlineOnConnect: false,
+      syncFullHistory: false
+    });
+
+    socket.ev.on('creds.update', auth.saveCreds);
+
+    socket.ev.on('connection.update', async update => {
+      if (update.connection === 'open') {
+        logger.info('RAHMAN-MD connected successfully.');
+        pairingRequested = false;
+      }
+
+      if (
+        update.connection === 'connecting' &&
+        config.phoneNumber &&
+        !auth.state.creds.registered &&
+        !pairingRequested
+      ) {
+        pairingRequested = true;
+        setTimeout(async () => {
+          try {
+            if (!socket || socket.user || auth.state.creds.registered) return;
+            if (!/^\d{8,15}$/.test(config.phoneNumber)) {
+              throw new Error('PHONE_NUMBER must contain 8-15 digits, including country code, without + or spaces.');
+            }
+            const pairingCode = await socket.requestPairingCode(config.phoneNumber);
+            logger.info('Pairing code generated. Enter it only in WhatsApp Linked devices.');
+            console.log('\nRAHMAN-MD PAIRING CODE: ' + pairingCode + '\n');
+          } catch (error) {
+            pairingRequested = false;
+            logger.error({ error }, 'Could not generate pairing code');
+          }
+        }, 1500);
+      }
+
+      if (update.connection === 'close') {
+        const status = update.lastDisconnect?.error?.output?.statusCode;
+        const shouldReconnect = status !== DisconnectReason.loggedOut;
+        logger.warn({ status, shouldReconnect }, 'WhatsApp connection closed');
+        reconnecting = false;
+        if (shouldReconnect && !reconnectTimer) {
+          reconnectTimer = setTimeout(() => {
+            reconnectTimer = null;
+            startBot().catch(error => logger.error({ error }, 'Reconnect failed'));
+          }, 3000);
+        }
+      }
+
+      if (update.qr && !config.phoneNumber) {
+        const qrTerminal = await import('qrcode-terminal');
+        qrTerminal.default.generate(update.qr, { small: true });
+      }
+    });
+
+    socket.ev.on('messages.upsert', async ({ messages, type }) => {
+      if (type !== 'notify') return;
+      for (const message of messages) {
+        try {
+          await handleMessage(message);
+        } catch (error) {
+          logger.error({ error }, 'Message handler failed');
+        }
+      }
+    });
+  } catch (error) {
+    reconnecting = false;
+    throw error;
   }
 }
+
 startHealthServer();
-startBot().catch(error => { logger.error({ error }, 'Bot startup failed'); process.exitCode = 1; });
+startBot().catch(error => {
+  logger.error({ error }, 'Bot startup failed');
+  process.exitCode = 1;
+});
+
 process.on('unhandledRejection', error => logger.error({ error }, 'Unhandled rejection'));
-process.on('uncaughtException', error => { logger.fatal({ error }, 'Uncaught exception'); process.exit(1); });
+process.on('uncaughtException', error => {
+  logger.fatal({ error }, 'Uncaught exception');
+  process.exit(1);
+});

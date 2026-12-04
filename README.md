@@ -1,31 +1,31 @@
 # RAHMAN-MD
 
-**Bilingual Persian | English WhatsApp assistant** built with Baileys.
+**دستیار واتساپ دوزبانه فارسی و انگلیسی | Bilingual Persian-English WhatsApp assistant**
 
-> This repository is an independent implementation. It does not copy obfuscated third-party source code. Only commands that are implemented are listed as available.
+این پروژه پیاده‌سازی مستقل است. فقط قابلیت‌هایی که واقعاً در کد وجود دارند در فهرست زیر آمده‌اند.
 
-## Current commands
+## فرمان‌ها | Commands
 
-### General
-- `.menu`, `.help` — bilingual command list
+### عمومی | General
+- `.menu`, `.help` — راهنما / Help
 - `.ping`, `.alive`, `.runtime`, `.owner`
-- `.mode public|private` — owner only
+- `.mode public|private` — فقط مالک / Owner only
 - `.jid`, `.id`, `.repo`, `.support`
 - `.time`, `.date`, `.calc <expression>`
-- `.del` — delete a replied-to message where WhatsApp permissions allow
+- `.del` — حذف پیام پاسخ‌داده‌شده با رعایت دسترسی واتساپ
 
-### AI
+### هوش مصنوعی | AI
 - `.ai`, `.gpt`, `.chatgpt`, `.gemini`, `.deepseek`, `.claude`, `.grok`
-- Providers require their own API endpoint, key and model in host environment secrets. The current adapter uses OpenAI-compatible Chat Completions endpoints; native provider-specific APIs are not implemented.
+- هر سرویس به کلید API خودش نیاز دارد. Gemini و Claude از رابط بومی خودشان استفاده می‌کنند؛ OpenAI، DeepSeek و Grok از رابط سازگار با Chat Completions استفاده می‌کنند.
 
-### Groups
+### گروه | Groups
 - `.kick @user`, `.promote @user`, `.demote @user`
 - `.mute`, `.unmute`, `.groupclose`, `.groupopen`
-- `.tagall`, `.admins`, `.link`, `.revoke`, `.ginfo`, `.jid`
+- `.tagall`, `.admins`, `.link`, `.revoke`, `.ginfo`
 - `.setname <text>`, `.setdesc <text>`
 - `.poll Question | Option 1 | Option 2`
 
-### Group protection (admins only)
+### محافظت گروه | Group protection
 - `.antilink on|off`
 - `.antispam on|off`, `.antiflood on|off`
 - `.badword on|off`, `.filterword add|remove|list <word>`
@@ -33,33 +33,43 @@
 - `.antistickerbroken on|off`
 - `.welcome on|off`, `.goodbye on|off`
 
-### Media
-- `.sticker` — reply to an image or a short video (up to 10 seconds)
+### رسانه | Media
+- `.sticker` — ساخت استیکر از عکس یا ویدیوی کوتاه (حداکثر ۱۰ ثانیه)
+- `.bgremove` — حذف پس‌زمینه عکس با سرویس Remove.bg و کلید API
+- `.download <HTTPS URL>` — دریافت فایل مستقیم رسانه از دامنه‌هایی که مالک در `MEDIA_ALLOWED_HOSTS` مجاز کرده است. این فرمان دانلودکننده YouTube/Instagram/TikTok نیست و از محدودیت یا DRM عبور نمی‌کند.
 
-## Owner web panel\n\nSet `ADMIN_TOKEN` to a random secret of at least 32 characters. Open `/admin` on the deployed service and enter that secret. The panel can show connection status and change public/private mode. Keep the token private; use HTTPS hosting. The admin panel does not expose WhatsApp session files or pairing codes.\n\n## Configuration
+## پنل مالک | Owner panel
+- مسیر `/admin` با رمز `ADMIN_TOKEN` (حداقل ۳۲ نویسه تصادفی)
+- نمایش وضعیت، تغییر حالت عمومی/خصوصی
+- پنل کد اتصال یا فایل نشست را نمایش نمی‌دهد. از HTTPS استفاده کن و رمز را محرمانه نگه دار.
 
-Set environment variables on the host. Never commit API keys, pairing codes, or session files.
-
-- `OWNER_NUMBER` — owner number with country code, digits only
-- `PHONE_NUMBER` — optional WhatsApp number for pairing flow
+## تنظیمات هاست | Host environment
+- `OWNER_NUMBER` — شماره مالک با کد کشور، فقط رقم
+- `PHONE_NUMBER` — اختیاری؛ برای Pairing Code یا خالی برای QR
 - `OWNER_NAME`, `PREFIX`, `MODE`
+- `ADMIN_TOKEN`
 - `AI_PROVIDER`, `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`
-- Provider-specific variables: `GEMINI_*`, `DEEPSEEK_*`, `CLAUDE_*`, `GROK_*`
+- `GEMINI_API_KEY`, `GEMINI_MODEL`
+- `DEEPSEEK_API_KEY`, `DEEPSEEK_MODEL`
+- `CLAUDE_API_KEY`, `CLAUDE_MODEL`
+- `GROK_API_KEY`, `GROK_MODEL`
+- `REMOVEBG_API_KEY` — برای حذف پس‌زمینه
+- `MEDIA_ALLOWED_HOSTS` — فهرست دامنه‌های قابل اعتماد، جداشده با کاما
 - `PORT`, `SESSION_DIR`, `SETTINGS_FILE`, `BOT_SETTINGS_FILE`
 
-## Run and check
+کلیدها، کد Pairing و پوشه نشست را در گیت‌هاب قرار نده.
 
-- Node.js 20.9 or newer
+## اجرا و بررسی | Run and check
+نیازمند Node.js 20.9 یا جدیدتر:
 - `npm install`
 - `npm run check`
 - `npm start`
 
-The `/health` endpoint reports startup/connection status. WhatsApp connection has not been verified in this repository's automated tests.
-
-## Important limitations
-
-- The owner web panel supports one bot instance only. Multi-user pairing with isolated WhatsApp sessions is not implemented yet.
-- No built-in YouTube/Instagram/TikTok downloader or background-removal service.
-- Group settings and bot mode use local JSON files; ephemeral hosts may erase them on restart/redeploy unless persistent storage is configured.
-- The broken-sticker guard checks WebP RIFF/chunk structure. It is not a full image decoder and cannot detect every visually damaged sticker.
-- Free hosting does not guarantee uninterrupted 24/7 uptime.
+## محدودیت‌های مهم | Important limitations
+- پنل فعلی فقط یک نمونه ربات را مدیریت می‌کند. اتصال چندکاربره با نشست مستقل برای هر کاربر هنوز پیاده‌سازی نشده است.
+- دانلودکننده داخلی YouTube/Instagram/TikTok وجود ندارد؛ فرمان دانلود فقط پیوند مستقیم HTTPS از دامنه‌های مورد اعتماد را می‌پذیرد.
+- حذف پس‌زمینه به کلید و احتمالاً اعتبار/هزینه سرویس Remove.bg نیاز دارد.
+- فایل‌های تنظیمات و نشست روی دیسک محلی‌اند؛ هاست موقت ممکن است آن‌ها را پاک کند. دیسک پایدار لازم است.
+- محافظ استیکر خراب، ساختار RIFF/WebP را بررسی می‌کند و decoder کامل تصویر نیست.
+- رایگان‌بودن هاست به معنی تضمین آنلاین‌بودن ۲۴/۷ نیست.
+- اتصال واقعی واتساپ و همه عملیات گروهی هنوز در محیط واقعی آزمایش نشده‌اند.

@@ -14,6 +14,8 @@ let socket;
 let pairingRequested = false;
 let reconnectTimer;
 let reconnecting = false;
+let downloadMediaMessageFn;
+let StickerClass;
 
 function normalizeJid(jid = '') {
   return String(jid).split('@')[0].split(':')[0].replace(/[^0-9]/g, '');
@@ -170,6 +172,37 @@ async function handleMessage(message) {
     return sendText(jid, answer + (aiConfigured ? '\n\n— ' + aiModel : ''), message);
   }
 
+  if (command === 'sticker' || command === 's') {
+    if (!downloadMediaMessageFn || !StickerClass) {
+      return sendText(jid, 'ابزار استیکر هنوز بارگذاری نشده است. / Sticker module is not ready.', message);
+    }
+    const context = message.message.extendedTextMessage?.contextInfo;
+    const quoted = context?.quotedMessage ? {
+      key: {
+        remoteJid: jid,
+        id: context.stanzaId,
+        participant: context.participant,
+        fromMe: Boolean(context.participant && context.participant === socket.user.id)
+      },
+      message: context.quotedMessage
+    } : null;
+    const mediaMessage = message.message.imageMessage || message.message.videoMessage ? message : quoted;
+    if (!mediaMessage || (!mediaMessage.message?.imageMessage && !mediaMessage.message?.videoMessage)) {
+      return sendText(jid, 'روی عکس یا ویدیو پاسخ بده و .sticker بفرست.\nReply to an image or video and send .sticker.', message);
+    }
+    const isVideo = Boolean(mediaMessage.message.videoMessage);
+    if (isVideo && Number(mediaMessage.message.videoMessage.seconds || 0) > 10) {
+      return sendText(jid, 'ویدیو برای استیکر متحرک باید حداکثر ۱۰ ثانیه باشد.\nAnimated sticker videos must be 10 seconds or shorter.', message);
+    }
+    const media = await downloadMediaMessageFn(mediaMessage, 'buffer', {}, { logger });
+    const sticker = new StickerClass(media, {
+      pack: 'RAHMAN-MD', author: config.ownerName, type: 'default',
+      quality: 80, maxDuration: 10, maxSize: 1024 * 1024
+    });
+    await socket.sendMessage(jid, await sticker.toMessage(), { quoted: message });
+    return;
+  }
+
   if (command === 'runtime') {
     const seconds = Math.floor((Date.now() - startedAt) / 1000);
     const hours = Math.floor(seconds / 3600);
@@ -211,6 +244,7 @@ async function handleMessage(message) {
       '│ .menu — منو / Menu',
       '│ .ping — وضعیت / Status',
       '│ .runtime — زمان فعالیت / Uptime',
+      '│ .sticker — ساخت استیکر از عکس/ویدیو / Create sticker',
       '│ .del — حذف پیام پاسخ‌داده‌شده / Delete replied message',
       '│ .ai [متن] — هوش مصنوعی / AI',
       '│ .gpt [متن] — دستیار هوشمند / AI assistant',
@@ -309,7 +343,10 @@ async function startBot() {
   try {
     const baileys = await import('@whiskeysockets/baileys');
     const makeWASocket = baileys.default;
-    const { useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion } = baileys;
+    const { useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, downloadMediaMessage } = baileys;
+    downloadMediaMessageFn = downloadMediaMessage;
+    const stickerModule = await import('wa-sticker-formatter');
+    StickerClass = stickerModule.Sticker;
     const auth = await useMultiFileAuthState(config.sessionDir);
     const versionInfo = await fetchLatestBaileysVersion();
 

@@ -54,9 +54,13 @@ function startHealthServer() {
       bot: config.botName,
       mode: currentMode,
       ownerConfigured: Boolean(config.ownerNumber),
-      aiProvider: ai.defaultProvider
+      aiProvider: ai.defaultProvider,
+      additionalSessions: sessionManager.list().length,
+      maxSessions: sessionManager.getMaxSessions()
     }),
-    setMode: async mode => { currentMode = await botSettings.setMode(mode); }
+    setMode: async mode => { currentMode = await botSettings.setMode(mode); },
+    getSessions: () => sessionManager.list(),
+    removeSession: id => sessionManager.remove(id)
   });
   const pairHandler = createPairPanel({
     createSession: (phone, owner) => sessionManager.create(

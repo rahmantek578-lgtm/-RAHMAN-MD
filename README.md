@@ -17,7 +17,7 @@ Commands use the dot prefix:
 | Command | Description |
 | --- | --- |
 | `.menu` | Show the bilingual menu |
-| `.ping` | Check bot response |
+| `.ping` | Check bot response |\n| `.runtime` | Show process uptime |\n| `.del` | Delete a replied-to message (subject to WhatsApp permissions) |
 | `.owner` | Show configured owner |
 | `.mode public` | Allow commands from everyone |
 | `.mode private` | Restrict commands to the owner |
@@ -73,7 +73,7 @@ The bot includes opt-in anti-link and anti-spam protections:
 - `.antispam on` — detect rapid repeated messages (7 messages within 10 seconds) and delete the triggering message.
 - `.antispam off` — disable anti-spam protection.
 
-Only group admins or the configured owner can change these settings. The bot must be a group admin to delete other members' messages. Admins and the configured owner are exempt. These settings are currently kept in memory and reset when the bot restarts; persistent per-group settings are not implemented yet.
+Only group admins or the configured owner can change these settings. The bot must be a group admin to delete other members' messages. Admins and the configured owner are exempt. These settings are stored in `data/group-settings.json`. The host must provide persistent writable storage if settings should survive redeploys.
 
 
 ### More group settings / تنظیمات بیشتر گروه

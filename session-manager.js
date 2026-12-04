@@ -120,7 +120,7 @@ async function connect(session) {
 
 async function create(phoneValue, ownerValue, onMessage, onParticipants, logger) {
   const phoneNumber = cleanNumber(phoneValue);
-  const ownerNumber = cleanNumber(ownerValue);
+  const ownerNumber = cleanNumber(ownerValue || process.env.OWNER_NUMBER || '');
   if (!/^\d{8,15}$/.test(phoneNumber)) throw new Error('شماره واتساپ باید با کد کشور و ۸ تا ۱۵ رقم باشد. / Enter 8–15 digits including country code.');
   if (ownerValue && !/^\d{8,15}$/.test(ownerNumber)) throw new Error('شماره مدیر نامعتبر است. / Invalid controller number.');
   if (sessions.size >= MAX_SESSIONS) throw new Error('ظرفیت اتصال‌ها تکمیل است. / Session capacity reached.');

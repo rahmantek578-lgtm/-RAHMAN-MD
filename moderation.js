@@ -208,4 +208,4 @@ async function handleParticipantsUpdate(socket, update) {
   }
 }
 
-module.exports = { inspect, setProtection, updateBlockedWord, getSettings, loadSettings, handleParticipantsUpdate };
+module.exports = { inspect, setProtection, updateBlockedWord, getSettings, loadSettings, handleParticipantsUpdate, isValidWebp, containsLink };

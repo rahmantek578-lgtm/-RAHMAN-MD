@@ -347,7 +347,7 @@ async function handleMessage(message) {
       '│ .antispam on|off — ضداسپم / Anti-spam',
       '│ .welcome on|off — خوش‌آمدگویی / Welcome',
       '│ .goodbye on|off — خداحافظی / Goodbye',
-      '│ .antistickerbroken on|off — ضد استیکر خراب / Broken sticker guard',
+      '│ .antistickerbroken on|off — ضد استیکر خراب / Broken sticker guard',\n      '│ .protection — وضعیت امنیت گروه / Group security status',
       '│ .badword on|off — فیلتر کلمات / Word filter',
       '│ .filterword add|remove|list — مدیریت واژه‌ها / Manage words',
       '│ .antiflood on|off — ضدفلود / Anti-flood',
@@ -388,6 +388,29 @@ async function handleMessage(message) {
         : '🔒 حالت خصوصی فعال شد.\n🔒 Private mode enabled.',
       message
     );
+  }
+
+  if (command === 'protection' || command === 'security') {
+    if (!jid.endsWith('@g.us')) {
+      return sendText(jid, 'این دستور فقط در گروه کار می‌کند. / Groups only.', message);
+    }
+    const state = moderation.getProtectionStatus(jid);
+    const labels = [
+      ['antilink', 'ضدلینک / Anti-link'],
+      ['antispam', 'ضداسپم / Anti-spam'],
+      ['antiflood', 'ضدفلود / Anti-flood'],
+      ['antistickerbroken', 'ضد استیکر خراب / Broken sticker guard'],
+      ['badword', 'فیلتر کلمات / Word filter'],
+      ['antigif', 'قفل GIF / GIF lock'],
+      ['antivideo', 'قفل ویدیو / Video lock'],
+      ['welcome', 'خوش‌آمدگویی / Welcome'],
+      ['goodbye', 'خداحافظی / Goodbye']
+    ];
+    const lines = labels.map(([key, label]) =>
+      (state[key] ? '🟢 روشن / ON' : '⚪ خاموش / OFF') + ' — ' + label
+    );
+    lines.push('📚 واژه‌های فیلترشده / Filtered words: ' + state.blockedWords.length);
+    return sendText(jid, '🛡️ وضعیت امنیت گروه / Group protection status\\n' + lines.join('\\n'), message);
   }
 
   if (['antilink', 'antispam', 'welcome', 'goodbye', 'antistickerbroken', 'badword', 'antiflood', 'antigif', 'antivideo'].includes(command)) {
@@ -440,7 +463,7 @@ async function handleMessage(message) {
     return sendText(jid, (action === 'add' ? '✅ به فیلتر اضافه شد. / Added to filter.' : '✅ از فیلتر حذف شد. / Removed from filter.') + '\nتعداد کلمات: ' + words.length, message);
   }
 
-  const groupCommands = ['kick', 'promote', 'demote', 'mute', 'unmute', 'tagall', 'link', 'ginfo'];
+  const groupCommands = ['kick', 'promote', 'demote', 'mute', 'unmute', 'tagall', 'link', 'ginfo', 'groupinfo'];
   if (groupCommands.includes(command)) {
     return handleGroupCommand(command, message, jid, senderJid, args);
   }

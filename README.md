@@ -100,3 +100,20 @@ Bot public/private mode is stored in `data/bot-settings.json` and restored at st
 Commands: `.ai`, `.gpt`, `.gemini`, `.deepseek`, `.claude`, `.grok`. Each provider command uses its own host environment variables. Set `AI_PROVIDER` for `.ai`; set the matching `*_BASE_URL`, `*_API_KEY`, and `*_MODEL` values for each service. Never commit API keys to GitHub. Gemini and Claude endpoints must support the OpenAI-compatible `/chat/completions` interface in this build.
 
 دستورهای هوش مصنوعی از تنظیمات جداگانه هر سرویس استفاده می‌کنند. کلیدهای API را فقط در بخش متغیرهای محرمانه هاست وارد کنید، نه در گیت‌هاب. در این نسخه، نشانی Gemini و Claude باید رابط سازگار با OpenAI داشته باشد.
+
+
+## Extended group protections / محافظت پیشرفته گروه
+
+The group protection module also supports:
+
+- `.antistickerbroken on|off` — inspect incoming sticker media and remove stickers whose downloaded file is not a valid WebP image. A temporary media-download failure is not treated as proof of corruption.
+- `.antiflood on|off` — stricter rapid-message protection (5 messages in 10 seconds).
+- `.badword on|off` — enable the group's custom word filter.
+- `.filterword add <word>`, `.filterword remove <word>`, `.filterword list` — manage the group's blocked words.
+- `.antigif on|off` — block GIF-style video messages.
+- `.antivideo on|off` — block regular video messages.
+- `.پاکسازی` — delete a replied-to message, subject to WhatsApp permissions (same action as `.del`).
+
+Persian and English command aliases are available for the word-filter command. Group admins (or the configured owner) control protection settings. The bot generally needs group-admin permissions to delete other members' messages. All new protections are opt-in and off by default. Settings are stored in the same group settings JSON file.
+
+Important: a bot cannot reliably repair every damaged sticker format. This protection checks whether the received sticker can be downloaded and whether its bytes have a valid WebP container; it does not guarantee detection of every visual or decoder-specific defect. It does not block normal stickers.

@@ -36,7 +36,7 @@
 ### Media
 - `.sticker` — reply to an image or a short video (up to 10 seconds)
 
-## Configuration
+## Owner web panel\n\nSet `ADMIN_TOKEN` to a random secret of at least 32 characters. Open `/admin` on the deployed service and enter that secret. The panel can show connection status and change public/private mode. Keep the token private; use HTTPS hosting. The admin panel does not expose WhatsApp session files or pairing codes.\n\n## Configuration
 
 Set environment variables on the host. Never commit API keys, pairing codes, or session files.
 
@@ -58,7 +58,7 @@ The `/health` endpoint reports startup/connection status. WhatsApp connection ha
 
 ## Important limitations
 
-- No multi-user pairing dashboard or web admin panel yet.
+- The owner web panel supports one bot instance only. Multi-user pairing with isolated WhatsApp sessions is not implemented yet.
 - No built-in YouTube/Instagram/TikTok downloader or background-removal service.
 - Group settings and bot mode use local JSON files; ephemeral hosts may erase them on restart/redeploy unless persistent storage is configured.
 - The broken-sticker guard checks WebP RIFF/chunk structure. It is not a full image decoder and cannot detect every visually damaged sticker.

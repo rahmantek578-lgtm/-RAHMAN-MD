@@ -8,7 +8,7 @@
     "node": ">=20.0.0"
   },
   "scripts": {
-    "start": "pm2 start index.js --deep-monitoring --attach --name RAHMAN-MD",
+    "start": "node index.js",
     "stop": "pm2 stop RAHMAN-MD",
     "restart": "pm2 restart RAHMAN-MD"
   },

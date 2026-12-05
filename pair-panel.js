@@ -33,13 +33,16 @@ function rateAllowed(ip) {
 
 function createPairPanel({ createSession }) {
   return async function handle(req, res) {
-    if (req.url === '/pair' || req.url === '/pair/') {
+    let pathname;
+    try { pathname = new URL(req.url || '/', 'http://localhost').pathname; }
+    catch { pathname = ''; }
+    if (pathname === '/pair' || pathname === '/pair/') {
       if (req.method !== 'GET') { res.writeHead(405); return res.end(); }
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'" });
       res.end(PAGE);
       return true;
     }
-    if (req.url !== '/pair/api/create') return false;
+    if (pathname !== '/pair/api/create') return false;
     if (req.method !== 'POST') { send(res, 405, { error: 'Method not allowed' }); return true; }
     const ip = String(req.socket?.remoteAddress || 'unknown');
     if (!rateAllowed(ip)) { send(res, 429, { error: 'از این اتصال درخواست زیادی فرستاده شده است. یک ساعت بعد دوباره تلاش کن. / Rate limit reached; try again later.' }); return true; }

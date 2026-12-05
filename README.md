@@ -1,99 +1,158 @@
-# RAHMAN-MD
+# 𝗥𝗔𝗛𝗠𝗔𝗡-𝗠𝗗
 
-**دستیار واتساپ دوزبانه فارسی و انگلیسی | Bilingual Persian-English WhatsApp assistant**
+<p align="center">
+  <b>🤖 Bilingual Persian | English WhatsApp Bot</b><br>
+  <i>دستیار هوشمند واتساپ با پشتیبانی فارسی و انگلیسی</i>
+</p>
 
-توسعه‌دهنده: **RAIS RAHMAN**  
-این پروژه با نام و تنظیمات اختصاصی RAHMAN-MD نگهداری می‌شود. فقط قابلیت‌هایی که در کد فعلی پیاده‌سازی شده‌اند در فهرست زیر آمده‌اند.
+<p align="center">
+  <a href="https://github.com/rahmantek578-lgtm/-rahman-md"><img src="https://img.shields.io/badge/GitHub-RAHMAN--MD-181717?style=for-the-badge&logo=github" alt="GitHub"></a>
+  <img src="https://img.shields.io/badge/Node.js-20%2B-339933?style=for-the-badge&logo=node.js&logoColor=white" alt="Node.js 20+">
+  <img src="https://img.shields.io/badge/Language-Persian%20%7C%20English-blue?style=for-the-badge" alt="Persian and English">
+  <img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="MIT License">
+</p>
 
-## فرمان‌ها | Commands
+---
 
-### عمومی | General
-- `.menu`, `.help` — راهنما / Help
-- `.ping`, `.alive`, `.runtime`, `.owner`
-- `.mode public|private` — تغییر حالت فقط توسط مالک / Owner only
-- `.jid`, `.id`, `.repo`, `.support`
-- `.time`, `.date`, `.calc <expression>`
-- `.del` — حذف پیام پاسخ‌داده‌شده با رعایت دسترسی واتساپ
+## 📊 RAHMAN-MD Analytics
 
-### هوش مصنوعی | AI
-- `.ai`, `.gpt`, `.chatgpt`, `.gemini`, `.deepseek`, `.claude`, `.grok`
-- هر سرویس به کلید API خودش نیاز دارد. Gemini و Claude از رابط بومی خودشان استفاده می‌کنند؛ OpenAI، DeepSeek و Grok از رابط سازگار با Chat Completions استفاده می‌کنند.
+<p align="center">
+  <a href="https://github.com/rahmantek578-lgtm/-rahman-md">
+    <img src="https://img.shields.io/github/stars/rahmantek578-lgtm/-rahman-md?style=social" alt="GitHub stars">
+    <img src="https://img.shields.io/github/forks/rahmantek578-lgtm/-rahman-md?style=social" alt="GitHub forks">
+  </a>
+  <img src="https://img.shields.io/github/last-commit/rahmantek578-lgtm/-rahman-md" alt="Last commit">
+</p>
 
-### گروه | Groups
-- `.kick @user`, `.promote @user`, `.demote @user`
-- `.mute`, `.unmute`, `.groupclose`, `.groupopen`
-- `.tagall`, `.admins`, `.link`, `.revoke`, `.ginfo`
-- `.setname <text>`, `.setdesc <text>`
-- `.poll Question | Option 1 | Option 2`
+## 🚀 Deploy RAHMAN-MD
 
-### محافظت گروه | Group protection
-- `.antilink on|off`
-- `.antispam on|off`, `.antiflood on|off`
-- `.badword on|off`, `.filterword add|remove|list <word>`
-- `.antigif on|off`, `.antivideo on|off`
-- `.protection` یا `.security` — نمایش وضعیت همه محافظت‌های فعال گروه / Show all group protection states
-- `.antistickerbroken on|off`
-- `.welcome on|off`, `.goodbye on|off`
+**راه‌اندازی ربات | Deploy your own instance**
 
-### رسانه | Media
-- `.sticker` — ساخت استیکر از عکس یا ویدیوی کوتاه (حداکثر ۱۰ ثانیه)
-- `.bgremove` — حذف پس‌زمینه عکس با سرویس Remove.bg و کلید API
-- `.download <HTTPS URL>` — دریافت فایل مستقیم رسانه از دامنه‌هایی که مالک در `MEDIA_ALLOWED_HOSTS` مجاز کرده است. این فرمان دانلودکننده YouTube/Instagram/TikTok نیست و از محدودیت یا DRM عبور نمی‌کند.
+- 📦 [مشاهده مخزن و دریافت کد | Repository](https://github.com/rahmantek578-lgtm/-rahman-md)
+- ⚙️ [مشاهده فایل‌های استقرار | Deployment files](https://github.com/rahmantek578-lgtm/-rahman-md/tree/main)
+- 🛰️ [ورود به پنل Enzonic](https://deploy.enzonic.com)
 
-## پنل اتصال چندحسابی | Multi-account pairing panel
-- مسیر عمومی `/pair`: هر کاربر شماره واتساپ خودش را با کد کشور وارد می‌کند و کد اتصال جداگانه می‌گیرد.
-- شماره مدیر هر نشست را می‌توان وارد کرد؛ اگر خالی بماند، از `OWNER_NUMBER` استفاده می‌شود.
-- محدودیت پیش‌فرض: حداکثر ۵ نشست هم‌زمان و ۳ درخواست از هر IP در هر ساعت. با `MAX_SESSIONS` می‌توان سقف را از ۱ تا ۲۵ تنظیم کرد.
-- نشست‌ها در پوشه جداگانه ذخیره می‌شوند و تنظیمات محافظت گروه بین حساب‌ها جداست.
-- مسیر `/admin` با `ADMIN_TOKEN` (حداقل ۳۲ نویسه تصادفی) فهرست نشست‌ها را نشان می‌دهد، حالت هر نشست را عوض می‌کند و امکان حذف نشست را دارد.
-- کد اتصال را فقط در صفحه امن خودت استفاده کن و آن را با دیگران به اشتراک نگذار. پنل عمومی را فقط روی دامنه‌ای با HTTPS معتبر منتشر کن.
+### 🧭 Deployment Steps | مراحل راه‌اندازی
 
-## تنظیمات هاست | Host environment
-- `OWNER_NUMBER` — شماره مالک با کد کشور، فقط رقم
-- `PHONE_NUMBER` — برای اتصال قدیمی تک‌حسابی؛ برای استفاده از پنل چندحسابی خالی بماند
-- `LEGACY_SESSION_ENABLED=true` — فقط اگر می‌خواهی اتصال قدیمی پوشه `SESSION_DIR` هم جداگانه اجرا شود
-- `OWNER_NAME`, `PREFIX`, `MODE`
-- `ADMIN_TOKEN`
-- `AI_PROVIDER`, `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`
-- `GEMINI_API_KEY`, `GEMINI_MODEL`
-- `DEEPSEEK_API_KEY`, `DEEPSEEK_MODEL`
-- `CLAUDE_API_KEY`, `CLAUDE_MODEL`
-- `GROK_API_KEY`, `GROK_MODEL`
-- `REMOVEBG_API_KEY` — برای حذف پس‌زمینه
-- `MEDIA_ALLOWED_HOSTS` — فهرست دامنه‌های قابل اعتماد، جداشده با کاما
-- `PORT`, `SESSION_DIR`, `SESSIONS_DIR`, `SESSIONS_FILE`, `MAX_SESSIONS`, `SETTINGS_FILE`, `BOT_SETTINGS_FILE`
+1. مخزن را در حساب GitHub خود Fork یا Clone کن.
+2. پروژه را به یک میزبان سازگار با Node.js 20.9 یا جدیدتر متصل کن.
+3. فرمان نصب وابستگی‌ها را اجرا کن: `npm install`
+4. متغیرهای محیطی لازم مانند `OWNER_NUMBER` و `ADMIN_TOKEN` را در بخش تنظیمات محرمانه میزبان وارد کن.
+5. برنامه را با فرمان `npm start` اجرا کن.
+6. گزارش اجرا و مسیر `/health` را بررسی کن.
 
-کلیدها، کد اتصال و پوشه نشست را در گیت‌هاب قرار نده.
+> ⚠️ رایگان‌بودن یک میزبان، آنلاین‌بودن دائمی را تضمین نمی‌کند. پیش از استفاده، محدودیت خواب سرویس، فضای ذخیره‌سازی دائمی و پشتیبانی از اتصال‌های طولانی را بررسی کن. این مخزن در حال حاضر دکمه استقرار یک‌کلیکی VPS یا Heroku تأییدشده ندارد.
 
-## اجرا و بررسی | Run and check
-نیازمند Node.js 20.9 یا جدیدتر:
-- `npm install`
-- `npm run check`
-- `npm start`
+## 🔗 Pairing Dashboard | پنل اتصال واتساپ
 
-## ذخیره‌سازی پایدار | Persistent storage
-پیش از اتصال واتساپ، برنامه دسترسی نوشتن به پوشه نشست و پوشه تنظیمات را بررسی می‌کند. این آزمایش فقط قابل‌نوشتن‌بودن را ثابت می‌کند؛ پایداری اطلاعات به تنظیمات هاست بستگی دارد.
+از پنل اتصال برای ساخت نشست جداگانه استفاده کن:
 
-در هاست ابری باید یک دیسک/Volume دائمی را به پوشه پروژه وصل کنی و این مسیرها را روی همان فضای دائمی نگه داری:
-- `SESSION_DIR` — نشست اتصال قدیمی/اصلی، پیش‌فرض: `session`
-- `SESSIONS_DIR` — پوشه نشست‌های مستقل پنل، پیش‌فرض: `sessions`
-- `SESSIONS_FILE` — فهرست نشست‌ها، پیش‌فرض: `data/sessions.json`
-- `MAX_SESSIONS` — سقف نشست‌های پنل، پیش‌فرض: `5`
-- `SETTINGS_FILE` — پیش‌فرض: `data/group-settings.json`
-- `BOT_SETTINGS_FILE` — پیش‌فرض: `data/bot-settings.json`
+**[بازکردن پنل اتصال RAHMAN-MD](https://rahman-xmd.enzonic.dev/pair)**
 
-اگر هاست با هر راه‌اندازی مجدد فایل‌ها را پاک کند، نشست واتساپ و تنظیمات ممکن است از بین بروند و اتصال دوباره لازم شود. پیش از استقرار مطمئن شو سرویس واقعاً دیسک پایدار دارد؛ سبزشدن Health Check به‌تنهایی به معنی ذخیره دائمی نیست.
+- شماره واتساپ را همراه کد کشور وارد کن.
+- کد اتصال را فقط در دستگاه و حساب خودت استفاده کن.
+- کد اتصال و اطلاعات نشست را برای دیگران ارسال نکن.
+- پنل را فقط از طریق HTTPS معتبر باز کن.
 
-پنل مدیریت در برابر تلاش‌های ناموفق ورود محدودیت موقت دارد. آن را فقط از طریق HTTPS باز کن و رمز طولانی و تصادفی را در متغیر محرمانه هاست قرار بده.
+> اگر پنل در دسترس نبود، ممکن است سرویس میزبان متوقف یا در حال راه‌اندازی مجدد باشد. آدرس بالا فقط زمانی کار می‌کند که استقرار مربوطه فعال باشد.
 
-## محدودیت‌های مهم | Important limitations
-- پنل چندحسابی اضافه شده، اما اتصال واقعی چند حساب هم‌زمان هنوز باید روی هاست و واتساپ آزمایش شود؛ نتیجه CI به‌تنهایی تضمین اتصال واقعی نیست.
-- دانلودکننده داخلی YouTube/Instagram/TikTok وجود ندارد؛ فرمان دانلود فقط پیوند مستقیم HTTPS از دامنه‌های مورد اعتماد را می‌پذیرد.
-- حذف پس‌زمینه به کلید و احتمالاً اعتبار/هزینه سرویس Remove.bg نیاز دارد.
-- فایل‌های تنظیمات و نشست روی دیسک محلی‌اند؛ هاست موقت ممکن است آن‌ها را پاک کند. دیسک پایدار لازم است.
-- محافظ استیکر خراب، ساختار RIFF/WebP را بررسی می‌کند و decoder کامل تصویر نیست.
-- رایگان‌بودن هاست به معنی تضمین آنلاین‌بودن ۲۴/۷ نیست.
-- اتصال واقعی واتساپ و همه عملیات گروهی هنوز در محیط واقعی آزمایش نشده‌اند.
+## ✨ RAHMAN-MD Features | امکانات
 
-## اعتبار و مجوز | Credits and license
-این مخزن با هویت و نام RAHMAN-MD منتشر می‌شود. اگر از کد یا اجزای پروژه‌های دیگر استفاده یا آن‌ها را تغییر دادی، مجوز و نام سازندگان اصلی همان اجزا را حفظ کن.
+### 🤖 WhatsApp
+- پشتیبانی از WhatsApp Multi-Device از طریق Baileys
+- حالت عمومی و خصوصی
+- پیشوند فرمان قابل تنظیم (پیش‌فرض: نقطه `.`)
+- پنل وب اتصال چندحسابی
+
+### 🛡️ Group Protection | محافظت گروه
+- ضد لینک | Anti-link
+- ضد هرزنامه و پیام‌های تکراری | Anti-spam / Anti-flood
+- فیلتر واژه‌ها | Bad-word filter
+- کنترل GIF و ویدیو
+- پیام خوش‌آمدگویی و خداحافظی
+- بررسی وضعیت محافظت‌های گروه
+
+### 👮 Group Management | مدیریت گروه
+- حذف، ارتقا و تنزل اعضا
+- بستن و بازکردن گروه
+- نمایش مدیران و اطلاعات گروه
+- تگ‌کردن اعضا
+- تنظیم نام و توضیحات گروه
+- ساخت نظرسنجی
+
+### 🧠 AI | هوش مصنوعی
+- فرمان‌های AI و GPT
+- اتصال به Gemini، DeepSeek، Claude و Grok با کلید API مربوطه
+
+### 🎨 Media | رسانه
+- ساخت استیکر از عکس یا ویدیوی کوتاه
+- حذف پس‌زمینه با سرویس Remove.bg و کلید API
+- دریافت فایل مستقیم از دامنه‌های HTTPS مجازشده
+
+> قابلیت‌ها به کد فعلی، تنظیمات میزبان و کلیدهای API وابسته‌اند. اتصال واقعی واتساپ و تمام قابلیت‌ها باید در محیط خودت آزمایش شوند. دانلودکننده داخلی YouTube، Instagram یا TikTok در نسخه فعلی معرفی نشده است.
+
+## 📢 OFFICIAL SUPPORT CHANNELS | کانال‌های اطلاع‌رسانی
+
+- [کانال امنیت و ضدلینک RAHMAN-MD](https://whatsapp.com/channel/0029VbDJAKEA89MgRfGBVb3m)
+- [کانال فرمان‌ها و آموزش RAHMAN-MD](https://whatsapp.com/channel/0029Vb8rMeLIyPtOfckJw93J)
+
+## ⚙️ Environment Variables | تنظیمات میزبان
+
+مهم‌ترین متغیرها:
+
+| Variable | توضیح |
+| --- | --- |
+| `OWNER_NUMBER` | شماره مالک همراه کد کشور، فقط رقم |
+| `OWNER_NAME` | نام مالک |
+| `PREFIX` | پیشوند فرمان؛ پیش‌فرض نقطه |
+| `MODE` | حالت عمومی یا خصوصی |
+| `ADMIN_TOKEN` | رمز محرمانه پنل مدیریت؛ حداقل ۳۲ نویسه تصادفی |
+| `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL` | تنظیم سرویس هوش مصنوعی |
+| `GEMINI_API_KEY` | کلید Gemini |
+| `DEEPSEEK_API_KEY` | کلید DeepSeek |
+| `CLAUDE_API_KEY` | کلید Claude |
+| `GROK_API_KEY` | کلید Grok |
+| `REMOVEBG_API_KEY` | کلید حذف پس‌زمینه |
+| `PORT` | پورت برنامه |
+
+🔐 کلیدهای API، رمز پنل و اطلاعات نشست را در فایل‌های عمومی GitHub قرار نده.
+
+## 🧰 Run Locally | اجرای محلی
+
+نیازمند Node.js نسخه 20.9 یا جدیدتر:
+
+```bash
+git clone https://github.com/rahmantek578-lgtm/-rahman-md.git
+cd -rahman-md
+npm install
+npm run check
+npm start
+```
+
+## 💾 Persistent Sessions | ذخیره نشست‌ها
+
+برای حفظ اتصال واتساپ پس از راه‌اندازی مجدد، میزبان باید فضای ذخیره‌سازی دائمی داشته باشد. مسیرهای نشست و تنظیمات را روی Volume دائمی تنظیم کن. در هاست موقت ممکن است نشست‌ها و تنظیمات پس از Restart پاک شوند و اتصال دوباره لازم شود.
+
+## 📈 Project Status | وضعیت پروژه
+
+این پروژه در حال توسعه است. موفقیت فرایند Build یا Health Check به‌تنهایی تضمین‌کننده اتصال واقعی واتساپ، عملکرد همه فرمان‌ها یا پایداری ۲۴/۷ نیست.
+
+## 👨‍💻 Developer | سازنده
+
+**RAIS RAHMAN**  
+Project: **RAHMAN-MD**
+
+## 📜 License | مجوز
+
+این مخزن تحت مجوز **MIT** منتشر شده است. برای استفاده، تغییر و توزیع، شرایط فایل [LICENSE](https://github.com/rahmantek578-lgtm/-rahman-md/blob/main/LICENSE) را رعایت کن. اگر از کد پروژه‌های دیگر استفاده می‌کنی، مجوز و اعتبار سازندگان اصلی همان کدها را نیز حفظ کن.
+
+## ⚠️ Disclaimer | سلب مسئولیت
+
+این پروژه وابسته یا مورد تأیید WhatsApp/Meta نیست. استفاده از ربات بر عهده کاربر است و باید قوانین و شرایط استفاده واتساپ رعایت شود. هیچ تضمینی درباره جلوگیری از محدودیت یا مسدودشدن حساب وجود ندارد.
+
+---
+
+<p align="center">
+  <b>✨ RAHMAN-MD — Smart • Fast • Bilingual ✨</b><br>
+  ساخته‌شده با ❤️ توسط RAIS RAHMAN
+</p>

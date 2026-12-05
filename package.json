@@ -6,7 +6,7 @@
   "type": "commonjs",
   "scripts": {
     "start": "node index.js",
-    "check": "node --check index.js && node --check admin-panel.js && node --check config.js && node --check storage.js && node --check session-manager.js && node --check pair-panel.js && node --check ai.js && node --check media-tools.js && node --check moderation.js && node --check bot-settings.js && node --check extra-commands.js && node --test"
+    "check": "node --check index.js && node --check http-routes.js && node --check admin-panel.js && node --check config.js && node --check storage.js && node --check session-manager.js && node --check pair-panel.js && node --check ai.js && node --check media-tools.js && node --check moderation.js && node --check bot-settings.js && node --check extra-commands.js && node --test"
   },
   "engines": {
     "node": ">=20.9"

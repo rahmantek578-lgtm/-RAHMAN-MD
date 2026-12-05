@@ -22,20 +22,21 @@ function response() {
   };
 }
 
-test('home route responds once and does not fall through to 404', () => {
+test('home route redirects once to the WhatsApp pairing page', () => {
   const res = response();
   const handled = handlePublicRoute({ method: 'GET', url: '/' }, res, () => ({}));
   assert.equal(handled, true);
-  assert.equal(res.statusCode, 200);
+  assert.equal(res.statusCode, 302);
+  assert.equal(res.headers.location, '/pair');
   assert.equal(res.writes, 1);
-  assert.match(res.body, /RAHMAN-MD/);
-  assert.ok(res.body.includes('href="/pair"'));
+  assert.equal(res.body, '');
 });
 
-test('home route accepts index path and query strings', () => {
+test('index path with query strings also redirects to pairing', () => {
   const res = response();
   handlePublicRoute({ method: 'GET', url: '/index.html?source=test' }, res, () => ({}));
-  assert.equal(res.statusCode, 200);
+  assert.equal(res.statusCode, 302);
+  assert.equal(res.headers.location, '/pair');
   assert.equal(res.writes, 1);
 });
 

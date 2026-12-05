@@ -1,8 +1,11 @@
 'use strict';
 
+require('dotenv').config();
+
 const http = require('node:http');
 const { AsyncLocalStorage } = require('node:async_hooks');
 const pino = require('pino');
+const sharp = require('sharp');
 const config = require('./config');
 const ai = require('./ai');
 const moderation = require('./moderation');
@@ -27,7 +30,6 @@ let reconnecting = false;
 let shuttingDown = false;
 let healthServer;
 let downloadMediaMessageFn;
-let StickerClass;
 
 function normalizeJid(jid = '') {
   return String(jid).split('@')[0].split(':')[0].replace(/[^0-9]/g, '');
@@ -284,8 +286,8 @@ async function handleMessage(message) {
   }
 
   if (command === 'sticker' || command === 's') {
-    if (!downloadMediaMessageFn || !StickerClass) {
-      return sendText(jid, 'ابزار استیکر هنوز بارگذاری نشده است. / Sticker module is not ready.', message);
+    if (!downloadMediaMessageFn) {
+      return sendText(jid, 'ابزار رسانه هنوز آماده نیست. / Media module is not ready.', message);
     }
     const context = message.message.extendedTextMessage?.contextInfo;
     const quoted = context?.quotedMessage ? {
@@ -301,16 +303,16 @@ async function handleMessage(message) {
     if (!mediaMessage || (!mediaMessage.message?.imageMessage && !mediaMessage.message?.videoMessage)) {
       return sendText(jid, 'روی عکس یا ویدیو پاسخ بده و .sticker بفرست.\nReply to an image or video and send .sticker.', message);
     }
-    const isVideo = Boolean(mediaMessage.message.videoMessage);
-    if (isVideo && Number(mediaMessage.message.videoMessage.seconds || 0) > 10) {
-      return sendText(jid, 'ویدیو برای استیکر متحرک باید حداکثر ۱۰ ثانیه باشد.\nAnimated sticker videos must be 10 seconds or shorter.', message);
+    if (mediaMessage.message.videoMessage) {
+      return sendText(jid, 'در این نسخه ساخت استیکر از عکس پشتیبانی می‌شود؛ لطفاً عکس بفرست.\nThis version creates stickers from images only; please send an image.', message);
     }
     const media = await downloadMediaMessageFn(mediaMessage, 'buffer', {}, { logger });
-    const sticker = new StickerClass(media, {
-      pack: 'RAHMAN-MD', author: config.ownerName, type: 'default',
-      quality: 80, maxDuration: 10, maxSize: 1024 * 1024
-    });
-    await getCurrentSocket().sendMessage(jid, await sticker.toMessage(), { quoted: message });
+    const sticker = await sharp(media, { limitInputPixels: 16_000_000 })
+      .rotate()
+      .resize(512, 512, { fit: 'inside', withoutEnlargement: true })
+      .webp({ quality: 82, effort: 4 })
+      .toBuffer();
+    await getCurrentSocket().sendMessage(jid, { sticker }, { quoted: message });
     return;
   }
 
@@ -412,12 +414,7 @@ async function handleMessage(message) {
   }
 
   if (command === 'owner') {
-    return sendText(
-      jid,
-      '👑 ' + config.ownerName + '\n📞 ' +
-      (config.ownerNumber || 'OWNER_NUMBER تنظیم نشده / not set'),
-      message
-    );
+    return sendText(jid, '👑 ' + config.ownerName + '\n🤖 RAHMAN-MD owner / مالک ربات', message);
   }
 
   if (command === 'mode') {
@@ -539,8 +536,6 @@ async function startBot() {
     const makeWASocket = baileys.default;
     const { useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, downloadMediaMessage } = baileys;
     downloadMediaMessageFn = downloadMediaMessage;
-    const stickerModule = await import('wa-sticker-formatter');
-    StickerClass = stickerModule.Sticker;
     const auth = await useMultiFileAuthState(config.sessionDir);
     const versionInfo = await fetchLatestBaileysVersion();
 
@@ -638,8 +633,6 @@ storage.checkRuntimeStorage({
   logger.info({ storage: checked.map(item => ({ path: item.path, writable: item.writable })) }, 'Runtime storage preflight passed.');
   const baileysRuntime = await import('@whiskeysockets/baileys');
   downloadMediaMessageFn = baileysRuntime.downloadMediaMessage;
-  const stickerRuntime = await import('wa-sticker-formatter');
-  StickerClass = stickerRuntime.Sticker;
   const [, savedBotSettings] = await Promise.all([moderation.loadSettings(), botSettings.load()]);
   await sessionManager.load(
     (message, session) => sessionContext.run(session, () => handleMessage(message)),

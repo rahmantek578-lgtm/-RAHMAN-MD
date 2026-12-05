@@ -8,7 +8,7 @@ const requestedMode = String(process.env.MODE || 'private').toLowerCase();
 
 module.exports = Object.freeze({
   botName: 'RAHMAN-MD',
-  ownerName: process.env.OWNER_NAME || 'RAHMAN',
+  ownerName: process.env.OWNER_NAME || 'RAIS RAHMAN',
   ownerNumber: cleanNumber(process.env.OWNER_NUMBER || ''),
   phoneNumber: cleanNumber(process.env.PHONE_NUMBER || ''),
   prefix: process.env.PREFIX || '.',

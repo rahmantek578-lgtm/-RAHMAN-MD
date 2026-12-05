@@ -118,9 +118,10 @@ async function connect(session) {
   return { auth, socket };
 }
 
-async function create(phoneValue, ownerValue, onMessage, onParticipants, logger) {
+async function create(phoneValue, onMessage, onParticipants, logger) {
   const phoneNumber = cleanNumber(phoneValue);
-  const ownerNumber = cleanNumber(ownerValue || process.env.OWNER_NUMBER || '');
+  // The controller number must come only from the server environment, never from public form input.
+  const ownerNumber = cleanNumber(process.env.OWNER_NUMBER || '');
   if (!/^\d{8,15}$/.test(phoneNumber)) throw new Error('شماره واتساپ باید با کد کشور و ۸ تا ۱۵ رقم باشد. / Enter 8–15 digits including country code.');
   if (!ownerNumber) throw new Error('شماره مدیر را وارد کن یا OWNER_NUMBER را در تنظیمات هاست قرار بده. / Set a controller number or configure OWNER_NUMBER.');
   if (!/^\d{8,15}$/.test(ownerNumber)) throw new Error('شماره مدیر نامعتبر است. / Invalid controller number.');

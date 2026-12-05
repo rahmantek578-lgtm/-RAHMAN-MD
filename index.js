@@ -65,8 +65,8 @@ function startHealthServer() {
     setSessionMode: (id, mode) => sessionManager.setMode(id, mode)
   });
   const pairHandler = createPairPanel({
-    createSession: (phone, owner) => sessionManager.create(
-      phone, owner,
+    createSession: phone => sessionManager.create(
+      phone,
       (message, session) => sessionContext.run(session, () => handleMessage(message)),
       (sessionSocket, update, session) => sessionContext.run(session, () => moderation.handleParticipantsUpdate(sessionSocket, update, session.id)),
       logger

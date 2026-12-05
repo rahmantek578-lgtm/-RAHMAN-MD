@@ -214,6 +214,15 @@ async function handleMessage(message) {
   const args = parts;
   if (!command) return;
 
+  // Public channel shortcut: available even when the bot is in private mode.
+  if (command === 'm') {
+    return sendText(
+      jid,
+      '📢 کانال رسمی RAHMAN-MD / Official RAHMAN-MD Channel\\nhttps://whatsapp.com/channel/0029VbDJAKEA89MgRfGBVb3m\\n\\nبرای خبرها و به‌روزرسانی‌ها عضو کانال شو. / Join the channel for news and updates.',
+      message
+    );
+  }
+
   if (getCurrentMode() === 'private' && !owner) {
     return sendText(jid, '🔒 ربات در حالت خصوصی است.\n🔒 Bot is in private mode.', message);
   }
@@ -341,6 +350,7 @@ async function handleMessage(message) {
       '╭━━〔 🤖 RAHMAN-MD 〕━━╮',
       '│ .menu — منو / Menu',
       '│ .ping — وضعیت / Status',
+      '│ .m — لینک کانال رسمی / Official channel link',
       '│ .runtime — زمان فعالیت / Uptime',
       '│ .sticker — ساخت استیکر / Create sticker',
       '│ .bgremove — حذف پس‌زمینه عکس / Remove image background',

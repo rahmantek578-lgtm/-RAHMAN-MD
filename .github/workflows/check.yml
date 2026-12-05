@@ -6,8 +6,11 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
-  syntax:
+  quality:
     runs-on: ubuntu-latest
     steps:
       - name: Get source
@@ -17,8 +20,10 @@ jobs:
         with:
           node-version: 22
       - name: Install dependencies
-        run: npm install --ignore-scripts
+        run: npm install
       - name: Check JavaScript syntax
         run: npm run check
+      - name: Run automated tests
+        run: npm test
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=high

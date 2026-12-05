@@ -1,0 +1,34 @@
+name: RAHMAN-MD keepalive
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rahman-md-keepalive
+  cancel-in-progress: true
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Wake Enzonic service and check health
+        env:
+          HEALTH_URL: https://rahman-xmd.enzonic.dev/health
+        run: |
+          for attempt in 1 2 3; do
+            echo "Health check attempt $attempt"
+            if curl --fail --silent --show-error --location --max-time 25 "$HEALTH_URL"; then
+              echo
+              echo "Enzonic health endpoint responded successfully."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Health endpoint did not respond after 3 attempts."
+          exit 1

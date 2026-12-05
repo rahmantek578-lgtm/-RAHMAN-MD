@@ -1,7 +1,5 @@
 'use strict';
 
-const HOME_PAGE = '<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RAHMAN-MD</title><body style="font-family:system-ui;max-width:650px;margin:40px auto;padding:20px;background:#0b1220;color:#eef2ff"><h1>🤖 RAHMAN-MD</h1><p>سرور ربات فعال است. / Bot server is running.</p><p><a style="color:#38bdf8" href="/pair">پنل اتصال واتساپ / WhatsApp Pairing</a></p><p><a style="color:#38bdf8" href="/health">وضعیت سرویس / Service health</a></p></body></html>';
-
 function handlePublicRoute(req, res, getHealth) {
   let pathname;
   try {
@@ -10,13 +8,13 @@ function handlePublicRoute(req, res, getHealth) {
     pathname = '';
   }
 
+  // Open the existing WhatsApp pairing page directly at the service root.
   if (req.method === 'GET' && (pathname === '/' || pathname === '/index.html')) {
-    res.writeHead(200, {
-      'content-type': 'text/html; charset=utf-8',
-      'cache-control': 'no-store',
-      'x-content-type-options': 'nosniff'
+    res.writeHead(302, {
+      location: '/pair',
+      'cache-control': 'no-store'
     });
-    res.end(HOME_PAGE);
+    res.end();
     return true;
   }
 

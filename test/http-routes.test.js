@@ -29,7 +29,7 @@ test('home route responds once and does not fall through to 404', () => {
   assert.equal(res.statusCode, 200);
   assert.equal(res.writes, 1);
   assert.match(res.body, /RAHMAN-MD/);
-  assert.match(res.body, /href="\\/pair"/);
+  assert.ok(res.body.includes('href="/pair"'));
 });
 
 test('home route accepts index path and query strings', () => {

@@ -10,10 +10,10 @@
   "scripts": {
     "start": "node index.js",
     "stop": "pm2 stop RAHMAN-MD",
-    "restart": "pm2 restart RAHMAN-MD"
+    "restart": "pm2 restart RAHMAN-MD",
+    "check": "for file in *.js; do node --check \"$file\" || exit 1; done"
   },
   "keywords": [
-    "RAHMAN-MD",
     "RAHMAN-MD",
     "RAHMAN-XMD",
     "whatsapp-bot",

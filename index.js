@@ -218,7 +218,7 @@ async function handleMessage(message) {
   if (command === 'm') {
     return sendText(
       jid,
-      '📢 کانال رسمی RAHMAN-MD / Official RAHMAN-MD Channel\\nhttps://whatsapp.com/channel/0029VbDJAKEA89MgRfGBVb3m\\n\\nبرای خبرها و به‌روزرسانی‌ها عضو کانال شو. / Join the channel for news and updates.',
+      '📢 کانال رسمی RAHMAN-MD / Official RAHMAN-MD Channel\nhttps://whatsapp.com/channel/0029VbDJAKEA89MgRfGBVb3m\n\nبرای خبرها و به‌روزرسانی‌ها عضو کانال شو. / Join the channel for news and updates.',
       message
     );
   }

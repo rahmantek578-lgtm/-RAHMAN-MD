@@ -23,12 +23,15 @@ function createAdminPanel({ token, getStatus, setMode, getSessions = () => [], r
   const failureWindowMs = 10 * 60 * 1000;
   const maxFailures = 8;
   return async function handle(req, res) {
-    if (req.url === '/admin' || req.url === '/admin/') {
+    let pathname;
+    try { pathname = new URL(req.url || '/', 'http://localhost').pathname; }
+    catch { pathname = ''; }
+    if (pathname === '/admin' || pathname === '/admin/') {
       if (req.method !== 'GET') { res.writeHead(405); return res.end(); }
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
       return res.end(PAGE);
     }
-    if (!req.url.startsWith('/admin/api/')) return false;
+    if (!pathname.startsWith('/admin/api/')) return false;
     const clientIp = String(req.socket?.remoteAddress || 'unknown');
     const now = Date.now();
     const attempts = (failedAttempts.get(clientIp) || []).filter(time => now - time < failureWindowMs);
@@ -55,15 +58,15 @@ function createAdminPanel({ token, getStatus, setMode, getSessions = () => [], r
       res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
       res.end(JSON.stringify(data));
     };
-    if (req.url === '/admin/api/status' && req.method === 'GET') {
+    if (pathname === '/admin/api/status' && req.method === 'GET') {
       send(200, getStatus());
       return true;
     }
-    if (req.url === '/admin/api/sessions' && req.method === 'GET') {
+    if (pathname === '/admin/api/sessions' && req.method === 'GET') {
       send(200, { sessions: getSessions() });
       return true;
     }
-    const sessionModeMatch = req.url.match(/^\/admin\/api\/sessions\/([a-f0-9-]{36})\/mode$/i);
+    const sessionModeMatch = pathname.match(/^\/admin\/api\/sessions\/([a-f0-9-]{36})\/mode$/i);
     if (sessionModeMatch && req.method === 'POST') {
       let raw = '';
       req.on('data', chunk => { raw += chunk; if (raw.length > 1024) req.destroy(); });
@@ -79,7 +82,7 @@ function createAdminPanel({ token, getStatus, setMode, getSessions = () => [], r
       });
       return true;
     }
-    const removeMatch = req.url.match(/^\/admin\/api\/sessions\/([a-f0-9-]{36})$/i);
+    const removeMatch = pathname.match(/^\/admin\/api\/sessions\/([a-f0-9-]{36})$/i);
     if (removeMatch && req.method === 'DELETE') {
       try {
         const removed = await removeSession(removeMatch[1]);
@@ -89,7 +92,7 @@ function createAdminPanel({ token, getStatus, setMode, getSessions = () => [], r
       }
       return true;
     }
-    if (req.url === '/admin/api/mode' && req.method === 'POST') {
+    if (pathname === '/admin/api/mode' && req.method === 'POST') {
       let raw = '';
       req.on('data', chunk => { raw += chunk; if (raw.length > 2048) req.destroy(); });
       req.on('end', async () => {

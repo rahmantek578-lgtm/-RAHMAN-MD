@@ -1,0 +1,17 @@
+name: Deploy
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: enzonic/deploy-action@v1
+        id: enzonic
+        with:
+          token: ${{ secrets.ENZONIC_TOKEN }}
+          project: rahman-xmd
+      - run: echo "Live at ${{ steps.enzonic.outputs.url }}"

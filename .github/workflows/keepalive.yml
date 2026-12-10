@@ -21,7 +21,7 @@ jobs:
     steps:
       - name: Wake Enzonic service and check health
         env:
-          HEALTH_URL: https://rahman-md-578.enzonic.dev/health
+          HEALTH_URL: https://rahman-xmd.enzonic.dev/health
         run: |
           for attempt in 1 2 3; do
             echo "Health check attempt $attempt"

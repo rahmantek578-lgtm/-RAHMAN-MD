@@ -594,7 +594,7 @@ async function startBot() {
             '───────────────',
             '',
             '> *ᴘᴏᴡᴇʀᴇᴅ ʙʏ ʀᴀɪs ʀᴀʜᴍᴀɴ*'
-          ].join('\\n');
+          ].join('\n');
           getCurrentSocket().sendMessage(config.ownerNumber + '@s.whatsapp.net', { text: notice })
             .catch(error => logger.warn({ error }, 'Could not send activation notice'));
         }

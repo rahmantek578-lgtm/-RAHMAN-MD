@@ -61,7 +61,7 @@ function safeCalculate(expression) {
 }
 
 async function handle({ command, args, message, jid, senderJid, socket, config, isOwner, sendText }) {
-  const groupOnly = ['admins', 'setname', 'setdesc', 'revoke', 'poll', 'groupopen', 'groupclose'];
+  const groupOnly = ['admins', 'tagadmin', 'getpp', 'setname', 'setdesc', 'revoke', 'poll', 'groupopen', 'groupclose'];
   if (!groupOnly.includes(command) && !['jid', 'id', 'calc', 'time', 'date', 'alive', 'repo', 'support'].includes(command)) return false;
   const isGroup = jid.endsWith('@g.us');
   const requireGroup = async () => {
@@ -117,6 +117,35 @@ async function handle({ command, args, message, jid, senderJid, socket, config, 
   }
   if (command === 'jid' || command === 'id') {
     await sendText(jid, '🆔 Chat ID: ' + jid + '\n👤 Sender ID: ' + senderJid, message);
+    return true;
+  }
+  if (command === 'tagadmin') {
+    if (!await requireGroup()) return true;
+    const metadata = await socket.groupMetadata(jid);
+    const admins = metadata.participants.filter(p => p.admin);
+    if (!admins.length) {
+      await sendText(jid, 'مدیری برای تگ‌کردن پیدا نشد. / No group admins found.', message);
+      return true;
+    }
+    const mentions = admins.map(p => p.id);
+    await socket.sendMessage(jid, {
+      text: '👮 مدیران گروه / Group admins:\n' + admins.map(p => '• @' + p.id.split('@')[0]).join('\n'),
+      mentions
+    }, { quoted: message });
+    return true;
+  }
+  if (command === 'getpp') {
+    const context = message.message?.extendedTextMessage?.contextInfo;
+    const target = context?.mentionedJid?.[0] || context?.participant || senderJid;
+    try {
+      const imageUrl = await socket.profilePictureUrl(target, 'image');
+      await socket.sendMessage(jid, {
+        image: { url: imageUrl },
+        caption: '🖼️ عکس پروفایل / Profile picture'
+      }, { quoted: message });
+    } catch {
+      await sendText(jid, 'عکس پروفایل در دسترس نیست یا کاربر آن را محدود کرده است. / Profile picture unavailable or private.', message);
+    }
     return true;
   }
   if (command === 'admins') {

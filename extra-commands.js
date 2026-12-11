@@ -130,7 +130,9 @@ async function handle({ command, args, message, jid, senderJid, socket, config, 
     return true;
   }
   if (['base64', 'urlencode', 'urldecode'].includes(command)) {
-    const mode = (args.shift() || '').toLowerCase();
+    const mode = command === 'base64'
+      ? (args.shift() || '').toLowerCase()
+      : (command === 'urlencode' ? 'encode' : 'decode');
     const value = args.join(' ');
     if (!['encode', 'decode'].includes(mode) || !value || value.length > 2000) {
       await sendText(jid,

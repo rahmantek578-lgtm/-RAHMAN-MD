@@ -198,7 +198,7 @@ test('github command returns public repository details', async () => {
       config: {}, isOwner: false, sendText: async (...args) => sent.push(args)
     });
     assert.equal(handled, true);
-    assert.match(sent[0][1], /octo\\/demo/);
+    assert.match(sent[0][1], /octo\/demo/);
     assert.match(sent[0][1], /Stars: 5/);
   } finally { global.fetch = originalFetch; }
 });

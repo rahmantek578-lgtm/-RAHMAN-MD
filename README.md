@@ -9,7 +9,6 @@
   <a href="https://github.com/rahmantek578-lgtm/-rahman-md"><img src="https://img.shields.io/badge/GitHub-RAHMAN--MD-181717?style=for-the-badge&logo=github" alt="GitHub"></a>
   <img src="https://img.shields.io/badge/Node.js-20%2B-339933?style=for-the-badge&logo=node.js&logoColor=white" alt="Node.js 20+">
   <img src="https://img.shields.io/badge/Language-Persian%20%7C%20English-blue?style=for-the-badge" alt="Persian and English">
-  <img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="MIT License">
 </p>
 
 ---
@@ -86,7 +85,7 @@
 - اتصال به Gemini، DeepSeek، Claude و Grok با کلید API مربوطه
 
 ### 🎨 Media | رسانه
-- ساخت استیکر از عکس یا ویدیوی کوتاه
+- ساخت استیکر از عکس (ساخت استیکر ویدیویی در نسخه فعلی پشتیبانی نمی‌شود)
 - حذف پس‌زمینه با سرویس Remove.bg و کلید API
 - دریافت فایل مستقیم از دامنه‌های HTTPS مجازشده
 
@@ -151,7 +150,7 @@ Project: **RAHMAN-MD**
 
 ## 📜 License | مجوز
 
-این مخزن تحت مجوز **MIT** منتشر شده است. برای استفاده، تغییر و توزیع، شرایط فایل [LICENSE](https://github.com/rahmantek578-lgtm/-rahman-md/blob/main/LICENSE) را رعایت کن. اگر از کد پروژه‌های دیگر استفاده می‌کنی، مجوز و اعتبار سازندگان اصلی همان کدها را نیز حفظ کن.
+در حال حاضر فایل مجوزی در این مخزن ثبت نشده است؛ بنابراین شرایط مجوز MIT یا مجوز آزاد دیگری را فرض نکن. پیش از بازنشر یا استفاده مجدد از کد، مجوز و حقوق همه اجزای استفاده‌شده را بررسی کن.
 
 ## ⚠️ Disclaimer | سلب مسئولیت
 

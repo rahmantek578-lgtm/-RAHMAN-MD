@@ -411,6 +411,7 @@ async function handleMessage(message) {
       '│ .jid / .id — شناسه گفتگو / Chat ID',
       '│ .alive — وضعیت ربات / Bot status',
       '│ .repo — مخزن پروژه / Project repository',
+      '│ .github نام یا مالک/مخزن — جست‌وجوی GitHub / GitHub lookup',
       '│ .antilink on|off — ضدلینک / Anti-link',
       '│ .antispam on|off — ضداسپم / Anti-spam',
       '│ .welcome on|off — خوش‌آمدگویی / Welcome',

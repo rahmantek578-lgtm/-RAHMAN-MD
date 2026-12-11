@@ -168,7 +168,7 @@ async function handleGroupCommand(command, message, jid, senderJid, args) {
     if (command === 'hidetag') {
       // Keep the mention list attached while using an invisible body prefix.
       await getCurrentSocket().sendMessage(jid, {
-        text: (label ? label + '\\n' : '') + 'ㅤ',
+        text: (label ? label + '\n' : '') + 'ㅤ',
         mentions
       });
     } else {

@@ -62,7 +62,7 @@ function safeCalculate(expression) {
 
 async function handle({ command, args, message, jid, senderJid, socket, config, isOwner, sendText }) {
   const groupOnly = ['admins', 'setname', 'setdesc', 'revoke', 'poll', 'groupopen', 'groupclose'];
-  if (!groupOnly.includes(command) && !['calc', 'time', 'date', 'alive', 'repo', 'support'].includes(command)) return false;
+  if (!groupOnly.includes(command) && !['jid', 'id', 'calc', 'time', 'date', 'alive', 'repo', 'support'].includes(command)) return false;
   const isGroup = jid.endsWith('@g.us');
   const requireGroup = async () => {
     if (isGroup) return true;

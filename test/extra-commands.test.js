@@ -214,3 +214,43 @@ test('github command rejects malformed lookup input', async () => {
   assert.equal(handled, true);
   assert.match(sent[0][1], /Usage: \.github/);
 });
+
+
+test('base64 command encodes and decodes UTF-8 text', async () => {
+  const { handle } = require('../extra-commands');
+  const sent = [];
+  const run = async args => handle({
+    command: 'base64', args, message: { key: { id: 'b64-test' } },
+    jid: '123@s.whatsapp.net', senderJid: '123@s.whatsapp.net', socket: {},
+    config: {}, isOwner: false, sendText: async (...values) => sent.push(values)
+  });
+  assert.equal(await run(['encode', 'سلام']), true);
+  assert.match(sent[0][1], /2YXYsdit2KjYpw==/);
+  assert.equal(await run(['decode', '2YXYsdit2KjYpw==']), true);
+  assert.match(sent[1][1], /سلام/);
+});
+
+test('base64 command rejects malformed encoded input', async () => {
+  const { handle } = require('../extra-commands');
+  const sent = [];
+  await handle({
+    command: 'base64', args: ['decode', '%%%'], message: { key: { id: 'b64-invalid' } },
+    jid: '123@s.whatsapp.net', senderJid: '123@s.whatsapp.net', socket: {},
+    config: {}, isOwner: false, sendText: async (...values) => sent.push(values)
+  });
+  assert.match(sent[0][1], /Invalid text/);
+});
+
+test('URL encode and decode commands transform text safely', async () => {
+  const { handle } = require('../extra-commands');
+  const sent = [];
+  const common = {
+    args: ['سلام دنیا'], message: { key: { id: 'url-test' } },
+    jid: '123@s.whatsapp.net', senderJid: '123@s.whatsapp.net', socket: {},
+    config: {}, isOwner: false, sendText: async (...values) => sent.push(values)
+  };
+  await handle({ ...common, command: 'urlencode' });
+  assert.match(sent[0][1], /%D8%B3%D9%84%D8%A7%D9%85/);
+  await handle({ ...common, command: 'urldecode', args: ['%D8%B3%D9%84%D8%A7%D9%85%20%D8%AF%D9%86%DB%8C%D8%A7'] });
+  assert.match(sent[1][1], /سلام دنیا/);
+});

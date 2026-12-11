@@ -50,3 +50,24 @@ test('creates a session and returns its pairing code', async () => {
   assert.deepEqual(received, { phone: '93700123456', owner: '93700987654' });
   assert.equal(JSON.parse(res.body).pairingCode, '12345678');
 });
+
+
+test('rejects oversized pairing requests without creating a session or sending twice', async () => {
+  let created = false;
+  const handler = createPairPanel({
+    createSession: async () => { created = true; return {}; }
+  });
+  const req = new EventEmitter();
+  req.url = '/pair/api/create';
+  req.method = 'POST';
+  req.socket = { remoteAddress: '192.0.2.99' };
+  req.destroy = () => { req.destroyed = true; };
+  const res = response();
+  await handler(req, res);
+  req.emit('data', Buffer.from('x'.repeat(4097)));
+  assert.equal(res.statusCode, 413);
+  req.emit('end');
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(created, false);
+  assert.equal(res.statusCode, 413);
+});

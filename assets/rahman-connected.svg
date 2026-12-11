@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#020806"/><stop offset=".55" stop-color="#061b11"/><stop offset="1" stop-color="#000302"/></linearGradient>
+ <linearGradient id="green" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b6ff43"/><stop offset=".45" stop-color="#19e65b"/><stop offset="1" stop-color="#008b3b"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="12" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="1024" height="1024" fill="url(#bg)"/>
+<g fill="none" stroke="#18e65a" opacity=".22"><path d="M0 180H250L300 130H500M1024 230H800L750 180H610M0 850H210L270 910H420M1024 820H850L800 870H620" stroke-width="4"/></g>
+<circle cx="512" cy="180" r="116" fill="#071c12" stroke="url(#green)" stroke-width="8" filter="url(#glow)"/>
+<rect x="433" y="118" width="158" height="120" rx="38" fill="#d8e8e3" stroke="#21f36a" stroke-width="7"/>
+<rect x="451" y="142" width="122" height="72" rx="24" fill="#06100c"/>
+<path d="M474 172q18-20 36 0M518 172q18-20 36 0" stroke="#35ff77" stroke-width="9" fill="none" stroke-linecap="round"/>
+<path d="M512 104V78M494 78h36" stroke="#b9ff4b" stroke-width="9" stroke-linecap="round"/>
+<text x="512" y="360" text-anchor="middle" font-family="Arial,sans-serif" font-size="76" font-weight="900" fill="#fff">RAHMAN<tspan fill="#42ff75">-MD</tspan></text>
+<text x="512" y="414" text-anchor="middle" font-family="Arial,sans-serif" font-size="27" font-weight="bold" letter-spacing="5" fill="#c9e7d3">POWERFUL • SMART • SECURE</text>
+<rect x="92" y="472" width="840" height="390" rx="34" fill="#06130d" stroke="url(#green)" stroke-width="8" filter="url(#glow)"/>
+<rect x="130" y="505" width="764" height="92" rx="22" fill="#0b2a17" stroke="#45ff79" stroke-width="3"/>
+<text x="512" y="568" text-anchor="middle" font-family="Arial,sans-serif" font-size="45" font-weight="900" fill="#fff">✓ CONNECTED</text>
+<text x="512" y="660" text-anchor="middle" font-family="Arial,sans-serif" font-size="48" font-weight="900" fill="#55ff7b">★ ACTIVE ★</text>
+<g font-family="Arial,sans-serif" font-size="34" font-weight="bold">
+ <text x="170" y="728" fill="#d9e8df">STATUS</text><text x="430" y="728" fill="#55ff7b">ACTIVATED</text>
+ <text x="170" y="780" fill="#d9e8df">BOT</text><text x="430" y="780" fill="#fff">RAHMAN-MD</text>
+ <text x="170" y="832" fill="#d9e8df">COMMAND</text><text x="430" y="832" fill="#fff">.menu</text>
+</g>
+<text x="512" y="930" text-anchor="middle" font-family="Arial,sans-serif" font-size="31" font-style="italic" fill="#baff5d">Powered by Rais Rahman</text>
+</svg>

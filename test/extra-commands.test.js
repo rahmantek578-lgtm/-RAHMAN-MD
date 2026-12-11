@@ -57,3 +57,41 @@ test('group administration commands remain unavailable in private chats', async 
   assert.equal(handled, true);
   assert.match(sent[0][1], /This command works in groups only/);
 });
+
+
+test('tagadmin mentions only group administrators', async () => {
+  const { handle } = require('../extra-commands');
+  const sent = [];
+  const socket = {
+    groupMetadata: async () => ({ participants: [
+      { id: '111@s.whatsapp.net', admin: 'admin' },
+      { id: '222@s.whatsapp.net', admin: null },
+      { id: '333@s.whatsapp.net', admin: 'superadmin' }
+    ] }),
+    sendMessage: async (...values) => sent.push(values)
+  };
+  const handled = await handle({
+    command: 'tagadmin', args: [], message: { key: { id: 'm1' } },
+    jid: 'group@g.us', senderJid: '111@s.whatsapp.net', socket,
+    config: {}, isOwner: false, sendText: async (...values) => sent.push(values)
+  });
+  assert.equal(handled, true);
+  assert.deepEqual(sent[0][1].mentions, ['111@s.whatsapp.net', '333@s.whatsapp.net']);
+});
+
+test('getpp sends the selected member profile image', async () => {
+  const { handle } = require('../extra-commands');
+  const sent = [];
+  const socket = {
+    profilePictureUrl: async jid => 'https://example.com/profile.jpg',
+    sendMessage: async (...values) => sent.push(values)
+  };
+  const handled = await handle({
+    command: 'getpp', args: [],
+    message: { message: { extendedTextMessage: { contextInfo: { mentionedJid: ['222@s.whatsapp.net'] } } } },
+    jid: 'group@g.us', senderJid: '111@s.whatsapp.net', socket,
+    config: {}, isOwner: false, sendText: async (...values) => sent.push(values)
+  });
+  assert.equal(handled, true);
+  assert.equal(sent[0][1].image.url, 'https://example.com/profile.jpg');
+});

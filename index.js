@@ -161,10 +161,21 @@ async function handleGroupCommand(command, message, jid, senderJid, args) {
     return true;
   }
 
-  if (command === 'tagall') {
+  if (command === 'tagall' || command === 'hidetag') {
     const mentions = metadata.participants.map(p => p.id);
-    const label = args.join(' ') || 'همه اعضا / Everyone';
-    await getCurrentSocket().sendMessage(jid, { text: '📢 ' + label, mentions });
+    const label = args.join(' ').trim();
+    if (command === 'hidetag') {
+      // Keep the mention list attached while using an invisible body prefix.
+      await getCurrentSocket().sendMessage(jid, {
+        text: (label ? label + '\\n' : '') + 'ㅤ',
+        mentions
+      });
+    } else {
+      await getCurrentSocket().sendMessage(jid, {
+        text: '📢 ' + (label || 'همه اعضا / Everyone'),
+        mentions
+      });
+    }
     return true;
   }
 
@@ -376,7 +387,7 @@ async function handleMessage(message) {
       '│ .demote @user — حذف مدیریت / Demote',
       '│ .mute — فقط مدیران پیام بدهند / Admins only',
       '│ .unmute — بازکردن گروه / Open group',
-      '│ .tagall — تگ همه / Mention all',
+      '│ .tagall — تگ همه / Mention all',\n      '│ .hidetag — تگ مخفی همه / Hidden mention all',
       '│ .link — لینک گروه / Group link',
       '│ .ginfo — اطلاعات گروه / Group info',
       '│ .admins — فهرست مدیران / List admins',
@@ -513,7 +524,7 @@ async function handleMessage(message) {
     return sendText(jid, (action === 'add' ? '✅ به فیلتر اضافه شد. / Added to filter.' : '✅ از فیلتر حذف شد. / Removed from filter.') + '\nتعداد کلمات: ' + words.length, message);
   }
 
-  const groupCommands = ['kick', 'promote', 'demote', 'mute', 'unmute', 'tagall', 'link', 'ginfo', 'groupinfo'];
+  const groupCommands = ['kick', 'promote', 'demote', 'mute', 'unmute', 'tagall', 'hidetag', 'link', 'ginfo', 'groupinfo'];
   if (groupCommands.includes(command)) {
     return handleGroupCommand(command, message, jid, senderJid, args);
   }

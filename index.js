@@ -224,7 +224,7 @@ async function handleMessage(message) {
   // This public help shortcut is available even in private mode.
   if (command === 'm') command = 'menu';
 
-  if (getCurrentMode() === 'private' && !owner) {
+  if (getCurrentMode() === 'private' && !owner && !['menu', 'help'].includes(command)) {
     return sendText(jid, '🔒 ربات در حالت خصوصی است.\n🔒 Bot is in private mode.', message);
   }
 

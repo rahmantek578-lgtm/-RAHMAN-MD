@@ -31,7 +31,7 @@ async function persist() {
     id: s.id, phoneNumber: s.phoneNumber, ownerNumber: s.ownerNumber,
     mode: s.mode, createdAt: s.createdAt
   }));
-  saveQueue = saveQueue.then(async () => {
+  saveQueue = saveQueue.catch(() => {}).then(async () => {
     await fs.mkdir(path.dirname(DATA_FILE), { recursive: true });
     const temp = DATA_FILE + '.tmp';
     await fs.writeFile(temp, JSON.stringify(rows, null, 2), { mode: 0o600 });
@@ -69,14 +69,30 @@ async function getBaileys() {
 
 async function connect(session) {
   if (session.closing || session.socket) return;
+  if (session.connecting) return session.connecting;
+  const attempt = connectOnce(session);
+  session.connecting = attempt;
+  try {
+    return await attempt;
+  } finally {
+    if (session.connecting === attempt) session.connecting = null;
+  }
+}
+
+async function connectOnce(session) {
+  if (session.closing || session.socket) return;
   const baileys = await getBaileys();
+  if (session.closing) return;
   const makeWASocket = baileys.default;
   const { useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion } = baileys;
   const authDir = path.join(ROOT, session.id);
   await fs.mkdir(authDir, { recursive: true, mode: 0o700 });
+  if (session.closing) return;
   const auth = await useMultiFileAuthState(authDir);
+  if (session.closing) return;
   session.auth = auth;
   const versionInfo = await fetchLatestBaileysVersion();
+  if (session.closing) return;
   const socket = makeWASocket({
     version: versionInfo.version, auth: auth.state,
     logger: session.logger.child({ level: 'silent', sessionId: session.id }),

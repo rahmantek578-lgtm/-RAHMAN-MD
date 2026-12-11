@@ -159,11 +159,10 @@ async function connectOnce(session) {
 
 async function create(phoneValue, onMessage, onParticipants, logger) {
   const phoneNumber = cleanNumber(phoneValue);
-  // The controller number must come only from the server environment, never from public form input.
-  const ownerNumber = cleanNumber(process.env.OWNER_NUMBER || '');
-  if (!/^\d{8,15}$/.test(phoneNumber)) throw new Error('شماره واتساپ باید با کد کشور و ۸ تا ۱۵ رقم باشد. / Enter 8–15 digits including country code.');
-  if (!ownerNumber) throw new Error('شماره مدیر را وارد کن یا OWNER_NUMBER را در تنظیمات هاست قرار بده. / Set a controller number or configure OWNER_NUMBER.');
-  if (!/^\d{8,15}$/.test(ownerNumber)) throw new Error('شماره مدیر نامعتبر است. / Invalid controller number.');
+  // Each public pairing request owns only the WhatsApp account it is pairing.
+  // A global OWNER_NUMBER is optional and must not block public pairing.
+  const ownerNumber = phoneNumber;
+  if (!/^\\d{8,15}$/.test(phoneNumber)) throw new Error('شماره واتساپ باید با کد کشور و ۸ تا ۱۵ رقم باشد. / Enter 8–15 digits including country code.');
   if (sessions.size >= MAX_SESSIONS) throw new Error('ظرفیت اتصال‌ها تکمیل است. / Session capacity reached.');
   if ([...sessions.values()].some(s => s.phoneNumber === phoneNumber)) throw new Error('این شماره قبلاً اضافه شده است. / This number is already registered.');
   const session = {

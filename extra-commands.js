@@ -62,7 +62,7 @@ function safeCalculate(expression) {
 
 async function handle({ command, args, message, jid, senderJid, socket, config, isOwner, sendText }) {
   const groupOnly = ['admins', 'tagadmin', 'getpp', 'setname', 'setdesc', 'revoke', 'poll', 'groupopen', 'groupclose', 'requests', 'approve', 'reject'];
-  if (!groupOnly.includes(command) && !['jid', 'id', 'calc', 'time', 'date', 'alive', 'repo', 'support', 'newgroup'].includes(command)) return false;
+  if (!groupOnly.includes(command) && !['jid', 'id', 'calc', 'time', 'date', 'alive', 'repo', 'support', 'newgroup', 'github'].includes(command)) return false;
   const isGroup = jid.endsWith('@g.us');
   const requireGroup = async () => {
     if (isGroup) return true;
@@ -126,6 +126,45 @@ async function handle({ command, args, message, jid, senderJid, socket, config, 
       await sendText(jid, '✅ گروه ساخته شد. / Group created.\n👥 ' + subject + '\n🔗 https://chat.whatsapp.com/' + code, message);
     } catch (error) {
       await sendText(jid, 'ساخت گروه ناموفق بود؛ شماره‌ها و دسترسی واتساپ را بررسی کن. / Could not create the group; check the numbers and WhatsApp permissions.', message);
+    }
+    return true;
+  }
+  if (command === 'github') {
+    const query = args.join(' ').trim();
+    if (!query || query.length > 100 || !/^[A-Za-z0-9_.-]+(?:\\/[A-Za-z0-9_.-]+)?$/.test(query)) {
+      await sendText(jid, 'روش: .github نام‌کاربری یا مالک/مخزن\\nUsage: .github username or owner/repository', message);
+      return true;
+    }
+    try {
+      const isRepo = query.includes('/');
+      const endpoint = isRepo
+        ? 'https://api.github.com/repos/' + query
+        : 'https://api.github.com/users/' + query;
+      const response = await fetch(endpoint, {
+        headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'RAHMAN-MD' },
+        signal: AbortSignal.timeout(8000)
+      });
+      if (response.status === 404) {
+        await sendText(jid, 'چیزی پیدا نشد. / No GitHub account or repository found.', message);
+        return true;
+      }
+      if (!response.ok) throw new Error('GitHub request failed');
+      const data = await response.json();
+      const text = isRepo
+        ? '🐙 GitHub repository\\n📦 ' + data.full_name +
+          '\\n📝 ' + (data.description || 'بدون توضیحات / No description') +
+          '\\n⭐ Stars: ' + data.stargazers_count +
+          '\\n🍴 Forks: ' + data.forks_count +
+          '\\n🧩 Language: ' + (data.language || 'Unknown') +
+          '\\n🔗 ' + data.html_url
+        : '🐙 GitHub user\\n👤 ' + data.login +
+          '\\n📝 ' + (data.bio || 'بدون توضیحات / No bio') +
+          '\\n📁 Public repos: ' + data.public_repos +
+          '\\n👥 Followers: ' + data.followers +
+          '\\n🔗 ' + data.html_url;
+      await sendText(jid, text, message);
+    } catch {
+      await sendText(jid, 'دریافت اطلاعات GitHub ناموفق بود؛ کمی بعد دوباره تلاش کن. / Could not fetch GitHub data; try again later.', message);
     }
     return true;
   }

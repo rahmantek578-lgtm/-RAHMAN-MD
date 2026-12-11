@@ -328,6 +328,10 @@ async function handleMessage(message) {
     if (jid.endsWith('@g.us')) {
       const metadata = await getCurrentSocket().groupMetadata(jid);
       const bot = metadata.participants.find(p => p.id === getCurrentSocket().user.id);
+      const sender = metadata.participants.find(p => p.id === senderJid);
+      if (!context.fromMe && !sender?.admin && !owner) {
+        return sendText(jid, '⛔ فقط مدیر گروه می‌تواند پیام دیگران را حذف کند.\n⛔ Only group admins can delete other members’ messages.', message);
+      }
       if (!bot?.admin && !context.fromMe) {
         return sendText(jid, 'برای حذف پیام دیگران، ربات باید مدیر گروه باشد.\nThe bot must be a group admin to delete other members’ messages.', message);
       }

@@ -181,3 +181,36 @@ test('approve processes only the mentioned pending requester', async () => {
   assert.deepEqual(update, ['group@g.us', ['member@s.whatsapp.net'], 'approve']);
   assert.match(sent[0][1], /Join request approved/);
 });
+
+
+test('github command returns public repository details', async () => {
+  const { handle } = require('../extra-commands');
+  const sent = [];
+  const originalFetch = global.fetch;
+  global.fetch = async url => ({
+    ok: true, status: 200,
+    json: async () => ({ full_name: 'octo/demo', description: 'Demo', stargazers_count: 5, forks_count: 2, language: 'JavaScript', html_url: 'https://github.com/octo/demo' })
+  });
+  try {
+    const handled = await handle({
+      command: 'github', args: ['octo/demo'], message: { key: { id: 'gh-1' } },
+      jid: '123@s.whatsapp.net', senderJid: '123@s.whatsapp.net', socket: {},
+      config: {}, isOwner: false, sendText: async (...args) => sent.push(args)
+    });
+    assert.equal(handled, true);
+    assert.match(sent[0][1], /octo\\/demo/);
+    assert.match(sent[0][1], /Stars: 5/);
+  } finally { global.fetch = originalFetch; }
+});
+
+test('github command rejects malformed lookup input', async () => {
+  const { handle } = require('../extra-commands');
+  const sent = [];
+  const handled = await handle({
+    command: 'github', args: ['https://bad.example'], message: { key: { id: 'gh-2' } },
+    jid: '123@s.whatsapp.net', senderJid: '123@s.whatsapp.net', socket: {},
+    config: {}, isOwner: false, sendText: async (...args) => sent.push(args)
+  });
+  assert.equal(handled, true);
+  assert.match(sent[0][1], /Usage: \.github/);
+});

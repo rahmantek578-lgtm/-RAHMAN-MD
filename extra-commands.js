@@ -61,7 +61,7 @@ function safeCalculate(expression) {
 }
 
 async function handle({ command, args, message, jid, senderJid, socket, config, isOwner, sendText }) {
-  const groupOnly = ['admins', 'tagadmin', 'getpp', 'setname', 'setdesc', 'revoke', 'poll', 'groupopen', 'groupclose'];
+  const groupOnly = ['admins', 'tagadmin', 'getpp', 'setname', 'setdesc', 'revoke', 'poll', 'groupopen', 'groupclose', 'requests', 'approve', 'reject'];
   if (!groupOnly.includes(command) && !['jid', 'id', 'calc', 'time', 'date', 'alive', 'repo', 'support', 'newgroup'].includes(command)) return false;
   const isGroup = jid.endsWith('@g.us');
   const requireGroup = async () => {
@@ -78,7 +78,7 @@ async function handle({ command, args, message, jid, senderJid, socket, config, 
       await sendText(jid, '⛔ فقط مدیر گروه مجاز است.\n⛔ Group admins only.', message);
       return false;
     }
-    if (!bot?.admin && ['setname', 'setdesc', 'revoke', 'groupopen', 'groupclose'].includes(command)) {
+    if (!bot?.admin && ['setname', 'setdesc', 'revoke', 'groupopen', 'groupclose', 'approve', 'reject'].includes(command)) {
       await sendText(jid, 'ربات باید مدیر گروه باشد.\nThe bot must be a group admin.', message);
       return false;
     }
@@ -205,6 +205,48 @@ async function handle({ command, args, message, jid, senderJid, socket, config, 
       await sendText(jid, command === 'groupclose'
         ? '🔒 گروه بسته شد؛ فقط مدیران پیام می‌دهند.\n🔒 Group closed; only admins can message.'
         : '🔓 گروه باز شد.\n🔓 Group opened.', message);
+    }
+    return true;
+  }
+  if (command === 'requests') {
+    if (!await requireAdmin()) return true;
+    try {
+      const requests = await socket.groupRequestParticipantsList(jid);
+      if (!requests.length) {
+        await sendText(jid, '📭 درخواست عضویت تازه‌ای نیست. / No pending join requests.', message);
+        return true;
+      }
+      const limited = requests.slice(0, 30);
+      const mentions = limited.map(item => item.jid);
+      const lines = limited.map((item, index) => (index + 1) + '. @' + item.jid.split('@')[0]);
+      await socket.sendMessage(jid, {
+        text: '📨 درخواست‌های عضویت / Pending join requests:\n' + lines.join('\n') +
+          (requests.length > limited.length ? '\n... و ' + (requests.length - limited.length) + ' درخواست دیگر / more requests' : '') +
+          '\nبرای پذیرش: .approve @user | برای رد: .reject @user',
+        mentions
+      }, { quoted: message });
+    } catch {
+      await sendText(jid, 'خواندن درخواست‌ها ناموفق بود؛ مطمئن شو ربات دسترسی مدیر دارد. / Could not read requests; check bot admin permissions.', message);
+    }
+    return true;
+  }
+  if (command === 'approve' || command === 'reject') {
+    if (!await requireAdmin()) return true;
+    const target = message.message?.extendedTextMessage?.contextInfo?.mentionedJid?.[0] ||
+      message.message?.extendedTextMessage?.contextInfo?.participant;
+    if (!target) {
+      await sendText(jid, 'یک درخواست را با @ منشن کن. / Mention a pending requester with @.', message);
+      return true;
+    }
+    try {
+      const result = await socket.groupRequestParticipantsUpdate(jid, [target], command === 'approve' ? 'approve' : 'reject');
+      const item = Array.isArray(result) ? result[0] : null;
+      const ok = !item || item.status === '200' || item.status === 200 || item.status === 'success';
+      await sendText(jid, ok
+        ? (command === 'approve' ? '✅ درخواست عضویت پذیرفته شد. / Join request approved.' : '✅ درخواست عضویت رد شد. / Join request rejected.')
+        : 'عملیات انجام نشد؛ وضعیت درخواست را بررسی کن. / Action was not completed; check the request status.', message);
+    } catch {
+      await sendText(jid, 'مدیریت درخواست ناموفق بود؛ ممکن است درخواست منقضی شده یا دسترسی مدیر لازم باشد. / Could not process request; it may have expired or admin permission may be required.', message);
     }
     return true;
   }

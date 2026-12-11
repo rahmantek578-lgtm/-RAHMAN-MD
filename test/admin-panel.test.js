@@ -104,3 +104,33 @@ test('updates a single account mode without changing other sessions', async () =
   assert.equal(res.statusCode, 200);
   assert.deepEqual(changed, { id: '12345678-1234-1234-1234-123456789abc', mode: 'public' });
 });
+
+
+test('rejects oversized admin mode requests without applying changes or double responses', async () => {
+  const { EventEmitter } = require('node:events');
+  const token = 'd'.repeat(40);
+  let changes = 0;
+  const handler = createAdminPanel({
+    token,
+    getStatus: () => ({}),
+    setMode: async () => { changes++; },
+    setSessionMode: async () => { changes++; }
+  });
+  const cases = [
+    ['/admin/api/mode', 2048],
+    ['/admin/api/sessions/12345678-1234-1234-1234-123456789abc/mode', 1024]
+  ];
+  for (const [url, limit] of cases) {
+    const req = Object.assign(new EventEmitter(), makeRequest(token));
+    req.url = url;
+    req.method = 'POST';
+    const res = makeResponse();
+    await handler(req, res);
+    req.emit('data', Buffer.from('x'.repeat(limit + 1)));
+    assert.equal(res.statusCode, 413);
+    req.emit('end');
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(res.statusCode, 413);
+  }
+  assert.equal(changes, 0);
+});

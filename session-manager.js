@@ -132,7 +132,7 @@ async function connectOnce(session) {
           '───────────────',
           '',
           '> *ᴘᴏᴡᴇʀᴇᴅ ʙʏ ʀᴀɪs ʀᴀʜᴍᴀɴ*'
-        ].join('\\n');
+        ].join('\n');
         socket.sendMessage(session.ownerNumber + '@s.whatsapp.net', { text: notice })
           .catch(error => session.logger.warn({ error, sessionId: session.id }, 'Could not send activation notice'));
       }

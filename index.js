@@ -394,6 +394,8 @@ async function handleMessage(message) {
       '│ .link — لینک گروه / Group link',
       '│ .ginfo — اطلاعات گروه / Group info',
       '│ .admins — فهرست مدیران / List admins',
+      '│ .tagadmin — تگ مدیران گروه / Mention group admins',
+      '│ .getpp @user — عکس پروفایل / Get profile picture',
       '│ .setname — تغییر نام گروه / Rename group',
       '│ .setdesc — تغییر توضیحات / Set description',
       '│ .revoke — باطل‌کردن لینک قبلی / Revoke invite link',

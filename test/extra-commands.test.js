@@ -95,3 +95,44 @@ test('getpp sends the selected member profile image', async () => {
   assert.equal(handled, true);
   assert.equal(sent[0][1].image.url, 'https://example.com/profile.jpg');
 });
+
+
+test('newgroup is restricted to the owner in private chat and creates a group', async () => {
+  const { handle } = require('../extra-commands');
+  const sent = [];
+  let createdWith;
+  const socket = {
+    groupCreate: async (subject, participants) => {
+      createdWith = { subject, participants };
+      return { id: 'new-group@g.us' };
+    },
+    groupInviteCode: async () => 'invite-code',
+  };
+  const handled = await handle({
+    command: 'newgroup', args: ['Study', 'Group', '|', '989123456789,', '93712345678'],
+    message: { key: { id: 'newgroup-1' } },
+    jid: '989000000000@s.whatsapp.net',
+    senderJid: '989000000000@s.whatsapp.net',
+    socket, config: {}, isOwner: true,
+    sendText: async (...values) => sent.push(values)
+  });
+  assert.equal(handled, true);
+  assert.equal(createdWith.subject, 'Study Group');
+  assert.deepEqual(createdWith.participants, ['989123456789@s.whatsapp.net', '93712345678@s.whatsapp.net']);
+  assert.match(sent[0][1], /https:\/\/chat\.whatsapp\.com\/invite-code/);
+});
+
+test('newgroup refuses non-owners', async () => {
+  const { handle } = require('../extra-commands');
+  const sent = [];
+  const handled = await handle({
+    command: 'newgroup', args: ['Test', '|', '989123456789'],
+    message: { key: { id: 'newgroup-2' } },
+    jid: '989000000000@s.whatsapp.net',
+    senderJid: '989000000000@s.whatsapp.net',
+    socket: {}, config: {}, isOwner: false,
+    sendText: async (...values) => sent.push(values)
+  });
+  assert.equal(handled, true);
+  assert.match(sent[0][1], /Only the bot owner/);
+});

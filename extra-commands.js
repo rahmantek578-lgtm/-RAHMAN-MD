@@ -62,7 +62,7 @@ function safeCalculate(expression) {
 
 async function handle({ command, args, message, jid, senderJid, socket, config, isOwner, sendText }) {
   const groupOnly = ['admins', 'tagadmin', 'getpp', 'setname', 'setdesc', 'revoke', 'poll', 'groupopen', 'groupclose'];
-  if (!groupOnly.includes(command) && !['jid', 'id', 'calc', 'time', 'date', 'alive', 'repo', 'support'].includes(command)) return false;
+  if (!groupOnly.includes(command) && !['jid', 'id', 'calc', 'time', 'date', 'alive', 'repo', 'support', 'newgroup'].includes(command)) return false;
   const isGroup = jid.endsWith('@g.us');
   const requireGroup = async () => {
     if (isGroup) return true;
@@ -101,6 +101,32 @@ async function handle({ command, args, message, jid, senderJid, socket, config, 
       ? now.toLocaleTimeString('en-GB', { timeZone: process.env.TIME_ZONE || 'UTC' })
       : now.toLocaleDateString('en-CA', { timeZone: process.env.TIME_ZONE || 'UTC' });
     await sendText(jid, (command === 'time' ? '🕒 ساعت / Time: ' : '📅 تاریخ / Date: ') + value, message);
+    return true;
+  }
+  if (command === 'newgroup') {
+    if (isGroup) {
+      await sendText(jid, 'این دستور را در گفت‌وگوی خصوصی با ربات اجرا کن. / Use this command in a private chat with the bot.', message);
+      return true;
+    }
+    if (!isOwner) {
+      await sendText(jid, '⛔ فقط مالک ربات می‌تواند گروه بسازد. / Only the bot owner can create groups.', message);
+      return true;
+    }
+    const raw = args.join(' ').split('|');
+    const subject = (raw.shift() || '').trim();
+    const numbers = (raw.join('|').match(/[0-9]{8,15}/g) || []);
+    if (!subject || subject.length > 100 || !numbers.length || numbers.length > 10) {
+      await sendText(jid, 'روش: .newgroup نام گروه | شماره۱, شماره۲\nشماره‌ها با کد کشور و بدون + وارد شوند؛ حداکثر ۱۰ عضو.\nUsage: .newgroup Group name | 123456789, 987654321\nUse country-code numbers without +; maximum 10 members.', message);
+      return true;
+    }
+    const participants = [...new Set(numbers)].map(number => number + '@s.whatsapp.net');
+    try {
+      const created = await socket.groupCreate(subject, participants);
+      const code = await socket.groupInviteCode(created.id);
+      await sendText(jid, '✅ گروه ساخته شد. / Group created.\n👥 ' + subject + '\n🔗 https://chat.whatsapp.com/' + code, message);
+    } catch (error) {
+      await sendText(jid, 'ساخت گروه ناموفق بود؛ شماره‌ها و دسترسی واتساپ را بررسی کن. / Could not create the group; check the numbers and WhatsApp permissions.', message);
+    }
     return true;
   }
   if (command === 'alive') {

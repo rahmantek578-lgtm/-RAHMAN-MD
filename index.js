@@ -223,6 +223,7 @@ async function handleMessage(message) {
   // .m is an alias of .menu; both show commands and official channels.
   // This public help shortcut is available even in private mode.
   if (command === 'm') command = 'menu';
+  if (command === 'groupinfo') command = 'ginfo';
 
   if (getCurrentMode() === 'private' && !owner && !['menu', 'help'].includes(command)) {
     return sendText(jid, '🔒 ربات در حالت خصوصی است.\n🔒 Bot is in private mode.', message);

@@ -69,8 +69,17 @@ function createAdminPanel({ token, getStatus, setMode, getSessions = () => [], r
     const sessionModeMatch = pathname.match(/^\/admin\/api\/sessions\/([a-f0-9-]{36})\/mode$/i);
     if (sessionModeMatch && req.method === 'POST') {
       let raw = '';
-      req.on('data', chunk => { raw += chunk; if (raw.length > 1024) req.destroy(); });
+      let tooLarge = false;
+      req.on('data', chunk => {
+        if (tooLarge) return;
+        raw += chunk;
+        if (raw.length > 1024) {
+          tooLarge = true;
+          send(413, { error: 'درخواست بیش از حد بزرگ است. / Request too large.' });
+        }
+      });
       req.on('end', async () => {
+        if (tooLarge) return;
         try {
           const data = JSON.parse(raw || '{}');
           if (!['public', 'private'].includes(data.mode)) return send(400, { error: 'حالت نامعتبر است.' });
@@ -94,8 +103,17 @@ function createAdminPanel({ token, getStatus, setMode, getSessions = () => [], r
     }
     if (pathname === '/admin/api/mode' && req.method === 'POST') {
       let raw = '';
-      req.on('data', chunk => { raw += chunk; if (raw.length > 2048) req.destroy(); });
+      let tooLarge = false;
+      req.on('data', chunk => {
+        if (tooLarge) return;
+        raw += chunk;
+        if (raw.length > 2048) {
+          tooLarge = true;
+          send(413, { error: 'درخواست بیش از حد بزرگ است. / Request too large.' });
+        }
+      });
       req.on('end', async () => {
+        if (tooLarge) return;
         try {
           const data = JSON.parse(raw || '{}');
           if (!['public', 'private'].includes(data.mode)) return send(400, { error: 'حالت نامعتبر است.' });

@@ -19,6 +19,9 @@ test('serves the bilingual WhatsApp pairing page without caching', async () => {
   await handler({ url: '/pair', method: 'GET' }, res);
   assert.equal(res.statusCode, 200);
   assert.match(res.body, /RAHMAN-MD/);
+  assert.match(res.body, /fetch\('\/health'/);
+  assert.match(res.body, /نشست‌های فعال/);
+  assert.doesNotMatch(res.body, /for\(let i=1;i<=200/);
   assert.equal(res.headers['cache-control'], 'no-store');
 });
 

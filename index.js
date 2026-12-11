@@ -220,14 +220,9 @@ async function handleMessage(message) {
   const args = parts;
   if (!command) return;
 
-  // Public channel shortcut: available even when the bot is in private mode.
-  if (command === 'm') {
-    return sendText(
-      jid,
-      '📢 کانال رسمی RAHMAN-MD / Official RAHMAN-MD Channel\nhttps://whatsapp.com/channel/0029VbDJAKEA89MgRfGBVb3m\n\nبرای خبرها و به‌روزرسانی‌ها عضو کانال شو. / Join the channel for news and updates.',
-      message
-    );
-  }
+  // .m is an alias of .menu; both show commands and official channels.
+  // This public help shortcut is available even in private mode.
+  if (command === 'm') command = 'menu';
 
   if (getCurrentMode() === 'private' && !owner) {
     return sendText(jid, '🔒 ربات در حالت خصوصی است.\n🔒 Bot is in private mode.', message);
@@ -356,7 +351,7 @@ async function handleMessage(message) {
       '╭━━〔 🤖 RAHMAN-MD 〕━━╮',
       '│ .menu — منو / Menu',
       '│ .ping — وضعیت / Status',
-      '│ .m — لینک کانال رسمی / Official channel link',
+      '│ .m / .menu — فهرست دستورها و کانال‌ها / Commands & channels',
       '│ .runtime — زمان فعالیت / Uptime',
       '│ .sticker — ساخت استیکر / Create sticker',
       '│ .bgremove — حذف پس‌زمینه عکس / Remove image background',
@@ -403,6 +398,11 @@ async function handleMessage(message) {
       '│ .antiflood on|off — ضدفلود / Anti-flood',
       '│ .antigif on|off — قفل GIF / GIF lock',
       '│ .antivideo on|off — قفل ویدیو / Video lock',
+      '├──〔 📢 کانال‌های رسمی / Official Channels 〕',
+      '│ کانال ضدلینک و امنیت / Anti-link & Security:',
+      '│ https://whatsapp.com/channel/0029VbDJAKEA89MgRfGBVb3m',
+      '│ کانال دستورها و آموزش / Commands & Tutorials:',
+      '│ https://whatsapp.com/channel/0029Vb8rMeLIyPtOfckJw93J',
       '╰━━━━━━━━━━━━━━━━━━━━╯',
       'حالت / Mode: ' + getCurrentMode(),
       'پیشوند / Prefix: ' + config.prefix,

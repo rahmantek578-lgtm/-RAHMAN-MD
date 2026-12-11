@@ -91,7 +91,8 @@ function startHealthServer() {
         status: online ? 'online' : 'waiting_for_pairing',
         bot: config.botName,
         mode: currentMode,
-        activeSessions
+        activeSessions,
+        maxSessions: sessionManager.getMaxSessions()
       };
     });
   });

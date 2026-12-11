@@ -133,8 +133,13 @@ async function connectOnce(session) {
           '',
           '> *ᴘᴏᴡᴇʀᴇᴅ ʙʏ ʀᴀɪs ʀᴀʜᴍᴀɴ*'
         ].join('\n');
-        socket.sendMessage(session.ownerNumber + '@s.whatsapp.net', { text: notice })
-          .catch(error => session.logger.warn({ error, sessionId: session.id }, 'Could not send activation notice'));
+        require('sharp')(require('node:fs').readFileSync(__dirname + '/assets/rahman-connected.svg'))
+          .png()
+          .toBuffer()
+          .then(image => socket.sendMessage(session.ownerNumber + '@s.whatsapp.net', {
+            image, mimetype: 'image/png', caption: notice
+          }))
+          .catch(error => session.logger.warn({ error, sessionId: session.id }, 'Could not send activation image and notice'));
       }
     }
     if (update.connection === 'close') {

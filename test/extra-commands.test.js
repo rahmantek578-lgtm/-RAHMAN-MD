@@ -226,7 +226,7 @@ test('base64 command encodes and decodes UTF-8 text', async () => {
   });
   assert.equal(await run(['encode', 'سلام']), true);
   assert.match(sent[0][1], /2LPZhNin2YU=/);
-  assert.equal(await run(['decode', '2YXYsdit2KjYpw==']), true);
+  assert.equal(await run(['decode', '2LPZhNin2YU=']), true);
   assert.match(sent[1][1], /سلام/);
 });
 

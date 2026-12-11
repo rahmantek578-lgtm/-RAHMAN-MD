@@ -595,8 +595,13 @@ async function startBot() {
             '',
             '> *ᴘᴏᴡᴇʀᴇᴅ ʙʏ ʀᴀɪs ʀᴀʜᴍᴀɴ*'
           ].join('\n');
-          getCurrentSocket().sendMessage(config.ownerNumber + '@s.whatsapp.net', { text: notice })
-            .catch(error => logger.warn({ error }, 'Could not send activation notice'));
+          sharp(require('node:fs').readFileSync(__dirname + '/assets/rahman-connected.svg'))
+            .png()
+            .toBuffer()
+            .then(image => getCurrentSocket().sendMessage(config.ownerNumber + '@s.whatsapp.net', {
+              image, mimetype: 'image/png', caption: notice
+            }))
+            .catch(error => logger.warn({ error }, 'Could not send activation image and notice'));
         }
       }
 

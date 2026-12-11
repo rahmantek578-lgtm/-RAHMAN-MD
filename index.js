@@ -25,6 +25,7 @@ const startedAt = Date.now();
 let currentMode = config.mode;
 let socket;
 let pairingRequested = false;
+let activationNoticeSent = false;
 let reconnectTimer;
 let reconnecting = false;
 let shuttingDown = false;
@@ -579,6 +580,24 @@ async function startBot() {
       if (update.connection === 'open') {
         logger.info('RAHMAN-MD connected successfully.');
         pairingRequested = false;
+        if (!activationNoticeSent && config.ownerNumber) {
+          activationNoticeSent = true;
+          const notice = [
+            '✦ ʀᴀʜᴍᴀɴ-ᴍᴅ ᴄᴏɴɴᴇᴄᴛᴇᴅ ✅',
+            '',
+            '━━━〔 ✦ ᴀᴄᴛɪᴠᴇ ✦ 〕━━━',
+            '',
+            '│ ⚡ sᴛᴀᴛᴜs : *ᴀᴄᴛɪᴠᴀᴛᴇᴅ*',
+            '│ 🤖 ʙᴏᴛ : *RAHMAN-MD*',
+            '│ 📜 ᴛʏᴘᴇ .menu',
+            '│ 🔢 ᴠᴇʀsɪᴏɴ : *v-7.1.0*',
+            '───────────────',
+            '',
+            '> *ᴘᴏᴡᴇʀᴇᴅ ʙʏ ʀᴀɪs ʀᴀʜᴍᴀɴ*'
+          ].join('\\n');
+          getCurrentSocket().sendMessage(config.ownerNumber + '@s.whatsapp.net', { text: notice })
+            .catch(error => logger.warn({ error }, 'Could not send activation notice'));
+        }
       }
 
       if (

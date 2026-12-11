@@ -62,7 +62,7 @@ function safeCalculate(expression) {
 
 async function handle({ command, args, message, jid, senderJid, socket, config, isOwner, sendText }) {
   const groupOnly = ['admins', 'tagadmin', 'getpp', 'setname', 'setdesc', 'revoke', 'poll', 'groupopen', 'groupclose', 'requests', 'approve', 'reject'];
-  if (!groupOnly.includes(command) && !['jid', 'id', 'calc', 'time', 'date', 'alive', 'repo', 'support', 'newgroup', 'github'].includes(command)) return false;
+  if (!groupOnly.includes(command) && !['jid', 'id', 'calc', 'time', 'date', 'alive', 'repo', 'support', 'newgroup', 'github', 'base64', 'urlencode', 'urldecode'].includes(command)) return false;
   const isGroup = jid.endsWith('@g.us');
   const requireGroup = async () => {
     if (isGroup) return true;
@@ -126,6 +126,40 @@ async function handle({ command, args, message, jid, senderJid, socket, config, 
       await sendText(jid, '✅ گروه ساخته شد. / Group created.\n👥 ' + subject + '\n🔗 https://chat.whatsapp.com/' + code, message);
     } catch (error) {
       await sendText(jid, 'ساخت گروه ناموفق بود؛ شماره‌ها و دسترسی واتساپ را بررسی کن. / Could not create the group; check the numbers and WhatsApp permissions.', message);
+    }
+    return true;
+  }
+  if (['base64', 'urlencode', 'urldecode'].includes(command)) {
+    const mode = (args.shift() || '').toLowerCase();
+    const value = args.join(' ');
+    if (!['encode', 'decode'].includes(mode) || !value || value.length > 2000) {
+      await sendText(jid,
+        'روش: .base64 encode|decode متن | .urlencode متن | .urldecode متن\\nUsage: .base64 encode|decode text | .urlencode text | .urldecode text',
+        message
+      );
+      return true;
+    }
+    try {
+      let result;
+      if (command === 'base64') {
+        if (mode === 'encode') result = Buffer.from(value, 'utf8').toString('base64');
+        else {
+          if (!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(value)) {
+            throw new Error('Invalid Base64');
+          }
+          const decoded = Buffer.from(value, 'base64');
+          result = decoded.toString('utf8');
+          if (Buffer.from(result, 'utf8').toString('base64') !== value) throw new Error('Invalid UTF-8 Base64');
+        }
+      } else if (command === 'urlencode') {
+        result = encodeURIComponent(value);
+      } else {
+        result = decodeURIComponent(value);
+      }
+      if (!result || result.length > 6000) throw new Error('Output too long');
+      await sendText(jid, '🔄 نتیجه / Result:\\n' + result, message);
+    } catch {
+      await sendText(jid, 'متن یا کد واردشده معتبر نیست. / Invalid text or encoded value.', message);
     }
     return true;
   }

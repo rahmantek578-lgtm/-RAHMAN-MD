@@ -131,8 +131,8 @@ async function handle({ command, args, message, jid, senderJid, socket, config, 
   }
   if (command === 'github') {
     const query = args.join(' ').trim();
-    if (!query || query.length > 100 || !/^[A-Za-z0-9_.-]+(?:\\/[A-Za-z0-9_.-]+)?$/.test(query)) {
-      await sendText(jid, 'روش: .github نام‌کاربری یا مالک/مخزن\\nUsage: .github username or owner/repository', message);
+    if (!query || query.length > 100 || !/^[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)?$/.test(query)) {
+      await sendText(jid, 'روش: .github نام‌کاربری یا مالک/مخزن\nUsage: .github username or owner/repository', message);
       return true;
     }
     try {
@@ -151,17 +151,17 @@ async function handle({ command, args, message, jid, senderJid, socket, config, 
       if (!response.ok) throw new Error('GitHub request failed');
       const data = await response.json();
       const text = isRepo
-        ? '🐙 GitHub repository\\n📦 ' + data.full_name +
-          '\\n📝 ' + (data.description || 'بدون توضیحات / No description') +
-          '\\n⭐ Stars: ' + data.stargazers_count +
-          '\\n🍴 Forks: ' + data.forks_count +
-          '\\n🧩 Language: ' + (data.language || 'Unknown') +
-          '\\n🔗 ' + data.html_url
-        : '🐙 GitHub user\\n👤 ' + data.login +
-          '\\n📝 ' + (data.bio || 'بدون توضیحات / No bio') +
-          '\\n📁 Public repos: ' + data.public_repos +
-          '\\n👥 Followers: ' + data.followers +
-          '\\n🔗 ' + data.html_url;
+        ? '🐙 GitHub repository\n📦 ' + data.full_name +
+          '\n📝 ' + (data.description || 'بدون توضیحات / No description') +
+          '\n⭐ Stars: ' + data.stargazers_count +
+          '\n🍴 Forks: ' + data.forks_count +
+          '\n🧩 Language: ' + (data.language || 'Unknown') +
+          '\n🔗 ' + data.html_url
+        : '🐙 GitHub user\n👤 ' + data.login +
+          '\n📝 ' + (data.bio || 'بدون توضیحات / No bio') +
+          '\n📁 Public repos: ' + data.public_repos +
+          '\n👥 Followers: ' + data.followers +
+          '\n🔗 ' + data.html_url;
       await sendText(jid, text, message);
     } catch {
       await sendText(jid, 'دریافت اطلاعات GitHub ناموفق بود؛ کمی بعد دوباره تلاش کن. / Could not fetch GitHub data; try again later.', message);

@@ -136,3 +136,48 @@ test('newgroup refuses non-owners', async () => {
   assert.equal(handled, true);
   assert.match(sent[0][1], /Only the bot owner/);
 });
+
+
+test('requests lists pending group join requests for admins', async () => {
+  const { handle } = require('../extra-commands');
+  const sent = [];
+  const socket = {
+    user: { id: 'bot@s.whatsapp.net' },
+    groupMetadata: async () => ({ participants: [
+      { id: 'admin@s.whatsapp.net', admin: 'admin' },
+      { id: 'bot@s.whatsapp.net', admin: 'admin' }
+    ] }),
+    groupRequestParticipantsList: async () => [{ jid: 'newmember@s.whatsapp.net' }],
+    sendMessage: async (...args) => sent.push(args)
+  };
+  const handled = await handle({
+    command: 'requests', args: [], message: { key: { id: 'req-1' } },
+    jid: 'group@g.us', senderJid: 'admin@s.whatsapp.net', socket,
+    config: {}, isOwner: false, sendText: async (...args) => sent.push(args)
+  });
+  assert.equal(handled, true);
+  assert.deepEqual(sent[0][1].mentions, ['newmember@s.whatsapp.net']);
+  assert.match(sent[0][1].text, /Pending join requests/);
+});
+
+test('approve processes only the mentioned pending requester', async () => {
+  const { handle } = require('../extra-commands');
+  const sent = [];
+  let update;
+  const socket = {
+    user: { id: 'bot@s.whatsapp.net' },
+    groupMetadata: async () => ({ participants: [
+      { id: 'admin@s.whatsapp.net', admin: 'admin' },
+      { id: 'bot@s.whatsapp.net', admin: 'admin' }
+    ] }),
+    groupRequestParticipantsUpdate: async (...args) => { update = args; return [{ status: '200' }]; }
+  };
+  const handled = await handle({
+    command: 'approve', args: [], message: { message: { extendedTextMessage: { contextInfo: { mentionedJid: ['member@s.whatsapp.net'] } } } },
+    jid: 'group@g.us', senderJid: 'admin@s.whatsapp.net', socket,
+    config: {}, isOwner: false, sendText: async (...args) => sent.push(args)
+  });
+  assert.equal(handled, true);
+  assert.deepEqual(update, ['group@g.us', ['member@s.whatsapp.net'], 'approve']);
+  assert.match(sent[0][1], /Join request approved/);
+});

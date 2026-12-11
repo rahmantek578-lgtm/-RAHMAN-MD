@@ -118,6 +118,24 @@ async function connectOnce(session) {
       session.status = 'online';
       session.connectedAt = new Date().toISOString();
       session.logger.info({ sessionId: session.id }, 'Multi-session WhatsApp connected.');
+      if (!session.activationNoticeSent && session.ownerNumber) {
+        session.activationNoticeSent = true;
+        const notice = [
+          '✦ ʀᴀʜᴍᴀɴ-ᴍᴅ ᴄᴏɴɴᴇᴄᴛᴇᴅ ✅',
+          '',
+          '━━━〔 ✦ ᴀᴄᴛɪᴠᴇ ✦ 〕━━━',
+          '',
+          '│ ⚡ sᴛᴀᴛᴜs : *ᴀᴄᴛɪᴠᴀᴛᴇᴅ*',
+          '│ 🤖 ʙᴏᴛ : *RAHMAN-MD*',
+          '│ 📜 ᴛʏᴘᴇ .menu',
+          '│ 🔢 ᴠᴇʀsɪᴏɴ : *v-7.1.0*',
+          '───────────────',
+          '',
+          '> *ᴘᴏᴡᴇʀᴇᴅ ʙʏ ʀᴀɪs ʀᴀʜᴍᴀɴ*'
+        ].join('\\n');
+        socket.sendMessage(session.ownerNumber + '@s.whatsapp.net', { text: notice })
+          .catch(error => session.logger.warn({ error, sessionId: session.id }, 'Could not send activation notice'));
+      }
     }
     if (update.connection === 'close') {
       session.socket = null;

@@ -41,14 +41,18 @@ function createPairPanel({ createSession }) {
     const ip = String(req.socket?.remoteAddress || 'unknown');
     if (!rateAllowed(ip)) { send(res, 429, { error: 'از این اتصال درخواست زیادی فرستاده شده است. یک ساعت بعد دوباره تلاش کن. / Rate limit reached; try again later.' }); return true; }
     let raw = '';
+    let tooLarge = false;
     req.on('data', chunk => {
+      if (tooLarge) return;
       raw += chunk;
       if (raw.length > 4096) {
+        tooLarge = true;
         send(res, 413, { error: 'درخواست بیش از حد بزرگ است. / Request too large.' });
         req.destroy();
       }
     });
     req.on('end', async () => {
+      if (tooLarge) return;
       try {
         const data = JSON.parse(raw || '{}');
         const result = await createSession(data.phoneNumber, data.ownerNumber);

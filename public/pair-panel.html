@@ -11,9 +11,9 @@
 body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#38215f 0,transparent 43%),radial-gradient(ellipse at 100% 52%,#251332 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.8 Tahoma,Arial,sans-serif}
 button,input,select{font:inherit}
 .topbar{height:78px;padding:0 max(18px,calc((100% - 1080px)/2));display:flex;align-items:center;justify-content:space-between;background:#100e1cf0;border-bottom:1px solid #ffffff14;position:sticky;top:0;z-index:5;backdrop-filter:blur(18px)}
-.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(145deg,#655ce4,#b45bc9);box-shadow:0 8px 25px #8d5de766,inset 0 1px #ffffff66;color:white;font-size:19px;font-weight:1000;letter-spacing:-2px;border:1px solid #ffffff35}.brand-name{font-size:17px;font-weight:900;letter-spacing:1px}.brand-sub{font-size:10px;color:#aaa5bb;margin-top:-5px}.top-actions{display:flex;gap:9px}.icon-btn{width:45px;height:45px;border:1px solid #ffffff1b;background:#ffffff0a;color:#eee9ff;border-radius:50%;font-size:20px;cursor:pointer}
+.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:48px;height:48px;border-radius:16px;display:block;object-fit:cover;box-shadow:0 8px 25px #8d5de766;border:1px solid #ffffff55}.brand-name{font-size:17px;font-weight:900;letter-spacing:1px}.brand-sub{font-size:10px;color:#aaa5bb;margin-top:-5px}.top-actions{display:flex;gap:9px}.icon-btn{width:45px;height:45px;border:1px solid #ffffff1b;background:#ffffff0a;color:#eee9ff;border-radius:50%;font-size:20px;cursor:pointer}
 .shell{width:min(100% - 28px,760px);margin:30px auto 48px}
-.hero{text-align:center;margin:16px auto 28px}.hero-mark{width:108px;height:108px;margin:0 auto 14px;border-radius:34px;display:grid;place-items:center;background:linear-gradient(145deg,#7062ec,#a44fbd);border:1px solid #d5b7ff70;box-shadow:0 16px 48px #8455d966,inset 0 2px #ffffff66;color:white;font-size:39px;font-weight:1000;letter-spacing:-4px;text-shadow:0 3px 8px #30205a}.hero h1{font-size:clamp(27px,6vw,38px);line-height:1.25;margin:0;color:#d5baff;letter-spacing:1.5px}.hero p{margin:8px 0 0;color:#c1bbd0;font-size:13px}.hero .eyebrow{font-size:10px;color:#b99bfa;letter-spacing:3px;font-weight:bold;margin-bottom:12px}
+.hero{text-align:center;margin:16px auto 28px}.hero-mark{width:108px;height:108px;margin:0 auto 14px;border-radius:34px;display:block;object-fit:cover;border:1px solid #d5b7ff70;box-shadow:0 16px 48px #8455d966}.hero h1{font-size:clamp(27px,6vw,38px);line-height:1.25;margin:0;color:#d5baff;letter-spacing:1.5px}.hero p{margin:8px 0 0;color:#c1bbd0;font-size:13px}.hero .eyebrow{font-size:10px;color:#b99bfa;letter-spacing:3px;font-weight:bold;margin-bottom:12px}
 .panel{background:linear-gradient(145deg,#1a1829f7,#12111ef7);border:1px solid #443956;border-radius:28px;padding:clamp(16px,3vw,27px);box-shadow:0 25px 85px #0009}
 .section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.section-head h2{font-size:17px;margin:0}.section-tag{font-size:10px;color:#d0b9ff;border:1px solid #7254a966;background:#6f4ab51c;border-radius:999px;padding:5px 11px;white-space:nowrap}
 .server-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:15px;align-items:center;padding:20px;border-radius:22px;border:1px solid #514575;background:linear-gradient(115deg,#2b2442,#211d35 68%,#2c1d3d);box-shadow:inset 0 1px #ffffff12}
@@ -28,11 +28,11 @@ button,input,select{font:inherit}
 </head>
 <body>
 <header class="topbar">
- <div class="brand"><div class="brand-mark" aria-label="RAHMAN-MD logo">RM</div><div><div class="brand-name">RAHMAN-MD</div><div class="brand-sub">دستیار هوش مصنوعی و درگاه ابری</div></div></div>
+ <div class="brand"><img class="brand-mark" src="/rahman-md-logo.svg" alt="RAHMAN-MD logo"><div><div class="brand-name">RAHMAN-MD</div><div class="brand-sub">دستیار هوش مصنوعی و درگاه ابری</div></div></div>
  <div class="top-actions"><button class="icon-btn" id="themeBtn" type="button" aria-label="تغییر رنگ">◉</button><button class="icon-btn" id="menuBtn" type="button" aria-label="رفتن به بخش اتصال">☰</button></div>
 </header>
 <main class="shell">
- <section class="hero"><div class="eyebrow">RAHMAN-MD · CLOUD PAIRING</div><div class="hero-mark" aria-label="RAHMAN-MD logo">RM</div><h1>RAHMAN-MD</h1><p>دستیار هوش مصنوعی و درگاه ابری</p></section>
+ <section class="hero"><div class="eyebrow">RAHMAN-MD · CLOUD PAIRING</div><img class="hero-mark" src="/rahman-md-logo.svg" alt="RAHMAN-MD logo"><h1>RAHMAN-MD</h1><p>دستیار هوش مصنوعی و درگاه ابری</p></section>
  <section class="panel" id="connection">
   <div class="section-head"><h2>انتخاب سرور</h2><span class="section-tag">SECURE PORTAL</span></div>
   <div class="server-card">

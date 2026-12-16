@@ -3,58 +3,75 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#171522">
-<meta name="description" content="RAHMAN-MD WhatsApp pairing portal">
-<title>RAHMAN-MD | Pairing</title>
+<meta name="theme-color" content="#11101b">
+<meta name="description" content="RAHMAN-ANTI WhatsApp Pairing Portal">
+<title>RAHMAN-ANTI | WhatsApp Pairing</title>
 <style>
-:root{color-scheme:dark;--bg:#11101a;--card:#1d1a2a;--line:#393448;--text:#f8f6ff;--muted:#aaa4b8;--accent:#8174ee;--good:#24c6a2;--warn:#f1b34c}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:22px 14px;background:radial-gradient(ellipse at top,#29234b 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.7 Tahoma,Arial,sans-serif;display:grid;place-items:center}
-main{width:min(100%,410px)}.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 18px 55px #0005}
-header{text-align:center;margin-bottom:18px}.mark{width:48px;height:48px;margin:0 auto 8px;border-radius:15px;background:linear-gradient(135deg,#6479ef,#984bbd);display:grid;place-items:center;font-size:29px;font-weight:bold}h1{direction:ltr;font:800 24px/1.3 Arial,sans-serif;margin:0;color:#a99cff}header p{margin:5px 0 0;color:var(--muted);font-size:13px}
-.status{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#15131f;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:16px 0;font-size:13px}.status strong{color:var(--warn);font-weight:700}
-label{display:block;font-weight:700;margin:16px 0 7px}.hint{margin:6px 0 14px;color:var(--muted);font-size:12px}.phone{width:100%;height:52px;border:1px solid #514a60;border-radius:12px;background:#14121d;color:white;padding:10px 13px;font:18px Arial,sans-serif;text-align:left;direction:ltr;outline:none}.phone:focus{border-color:var(--accent);box-shadow:0 0 0 3px #8174ee30}
-button{width:100%;min-height:50px;border:0;border-radius:12px;background:linear-gradient(105deg,#5869d9,#8644ad);color:white;font-size:16px;font-weight:800;cursor:pointer;margin-top:8px}button:disabled{opacity:.6;cursor:wait}
-.result{margin-top:14px;min-height:66px;padding:13px;border:1px solid var(--line);border-radius:12px;background:#15131f;text-align:center;color:var(--muted);overflow-wrap:anywhere}.result strong{display:block;direction:ltr;letter-spacing:4px;font:800 25px Arial,sans-serif;color:var(--text);margin:7px}.copy{width:auto;min-height:34px;padding:5px 15px;margin-top:6px;font-size:13px}
-.note{color:var(--muted);font-size:12px;text-align:center;margin:14px 0 0}.en{direction:ltr;unicode-bidi:plaintext}.footer{text-align:center;color:#817b90;font-size:11px;margin-top:12px}
+:root{color-scheme:dark;--bg:#100f19;--panel:#191725;--card:#201d30;--line:#393449;--text:#f7f5ff;--muted:#aaa5bb;--purple:#8878f0;--blue:#6478e8;--green:#25c6a2;--amber:#eab45a}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% 12%,#32265b 0,transparent 40%),radial-gradient(ellipse at 15% 90%,#402043 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.75 Tahoma,Arial,sans-serif}
+button,input{font:inherit}.topbar{height:82px;display:flex;align-items:center;justify-content:space-between;padding:0 max(18px,calc((100vw - 1100px)/2));background:#11101bdd;border-bottom:1px solid #ffffff12;position:sticky;top:0;z-index:5;backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:13px}.logo{width:52px;height:52px;border-radius:17px;background:linear-gradient(140deg,#5d75eb,#8e4ebd);display:grid;place-items:center;font-size:30px;box-shadow:0 8px 25px #7664db55}.brand h1{font-size:19px;margin:0;letter-spacing:.4px}.brand p{margin:0;color:var(--muted);font-size:12px}.top-actions{display:flex;gap:10px}.icon-btn{width:46px;height:46px;border-radius:50%;border:1px solid #ffffff18;background:#ffffff09;color:white;font-size:21px;cursor:pointer}
+.shell{width:min(100% - 28px,1050px);margin:32px auto 60px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:22px}.sidebar,.panel,.service-card,.info-card{background:#191725d9;border:1px solid var(--line);border-radius:24px;box-shadow:0 18px 55px #0003}.sidebar{padding:18px;height:max-content;position:sticky;top:102px}.side-title{font-size:12px;color:#827b9a;padding:8px 12px}.nav-item{display:flex;align-items:center;gap:12px;padding:12px;border-radius:13px;color:#d8d3e7;text-decoration:none;margin:3px 0}.nav-item.active,.nav-item:hover{background:#7667d52a;color:#c7bdff}.nav-icon{width:25px;text-align:center;color:#8b91ff;font-size:18px}.content{min-width:0}.hero{text-align:center;margin:5px 0 22px}.hero-mark{width:76px;height:76px;margin:auto auto 12px;border-radius:24px;background:linear-gradient(145deg,#5c73ed,#914db9);display:grid;place-items:center;font-size:42px;box-shadow:0 12px 35px #7962e655}.hero h2{font-size:27px;margin:0;color:#aa9bff}.hero p{color:var(--muted);margin:5px 0}
+.panel{padding:25px;max-width:760px;margin:auto}.server-box{display:grid;grid-template-columns:1fr auto;gap:15px;align-items:center;background:linear-gradient(120deg,#282341,#211c32);border:1px solid #514778;border-radius:19px;padding:17px 19px;margin:20px 0}.server-label{font-weight:700}.server-meta{display:flex;gap:22px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:7px}.server-meta strong{display:block;color:white;font-size:19px}.server-select{border:1px solid #5c5278;border-radius:13px;background:#ffffff0c;color:white;padding:12px 18px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.stat{background:#14131f;border:1px solid #393449;border-radius:14px;padding:13px;text-align:center}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:22px;direction:ltr;display:block}.status-line{display:flex;align-items:center;gap:9px;background:#17312f66;border:1px solid #28675d77;padding:12px 14px;border-radius:13px;margin:15px 0;color:#b7f3e3}.dot{width:9px;height:9px;border-radius:50%;background:var(--amber);box-shadow:0 0 12px currentColor}.dot.online{background:var(--green)}
+label{display:block;font-weight:700;margin:20px 0 8px}.phone{width:100%;height:61px;border:1px solid #514a60;border-radius:17px;background:#14121d;color:white;padding:12px 17px;font:20px Arial,sans-serif;text-align:left;direction:ltr;outline:none}.phone:focus{border-color:var(--purple);box-shadow:0 0 0 3px #8878f033}.hint{margin:7px 0 13px;color:var(--muted);font-size:12px}.primary{width:100%;min-height:58px;border:0;border-radius:16px;background:linear-gradient(105deg,#586cdb,#8847b3);color:white;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 10px 25px #6554bd33}.primary:disabled{opacity:.6;cursor:wait}.result{margin-top:15px;min-height:76px;padding:16px;border:1px solid var(--line);border-radius:16px;background:#14131f;text-align:center;color:var(--muted);overflow-wrap:anywhere}.result strong{display:block;direction:ltr;letter-spacing:6px;font:800 29px Arial,sans-serif;color:white;margin:9px}.copy{border:0;border-radius:10px;background:#6256ad;color:white;padding:8px 18px;margin-top:5px}
+.info-card{padding:18px;margin-top:18px}.info-card h3{margin:0 0 8px;font-size:16px}.info-card p{margin:0;color:var(--muted);font-size:13px}.services{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}.service-card{padding:17px}.service-card b{display:block;margin:7px 0}.service-card p{font-size:12px;color:var(--muted);margin:0}.footer{text-align:center;color:#827b91;font-size:12px;margin:25px 0}
+.drawer{display:none;position:fixed;inset:0;background:#0009;z-index:10}.drawer.open{display:block}.drawer-box{width:min(82vw,330px);height:100%;background:#171522;padding:22px;border-left:1px solid var(--line)}.drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}.drawer-close{background:#ffffff12;border:0;color:white;border-radius:50%;width:42px;height:42px;font-size:22px}
+@media(max-width:760px){.shell{display:block;margin-top:20px}.sidebar{display:none}.topbar{height:74px;padding:0 15px}.brand h1{font-size:17px}.logo{width:47px;height:47px}.panel{padding:18px}.hero h2{font-size:24px}.services{grid-template-columns:1fr}.server-box{grid-template-columns:1fr}.server-select{width:100%}.stats{gap:7px}.stat{padding:10px 5px}.stat strong{font-size:19px}}
 </style>
 </head>
 <body>
-<main>
-<section class="card" aria-labelledby="title">
-<header><div class="mark" aria-hidden="true">ϟ</div><h1 id="title">RAHMAN-MD</h1><p>درگاه اتصال واتساپ | WhatsApp Pairing Portal</p></header>
-<div class="status"><span>وضعیت سرور / Server</span><strong id="serverStatus">در حال بررسی...</strong></div>
-<div class="status"><span>نشست‌های فعال / Active sessions</span><span id="capacity">— / <span id="limit">—</span></span></div>
-<label for="phone">شماره واتساپ با کد کشور / WhatsApp number</label>
-<input class="phone" id="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="15" placeholder="93700123456">
-<p class="hint">فقط رقم‌ها را وارد کنید؛ بدون + یا فاصله. / Digits only, including country code.</p>
-<button id="generate" type="button">دریافت کد اتصال / Get pairing code</button>
-<div class="result" id="codeBox" aria-live="polite">کد اتصال اینجا نمایش داده می‌شود. / Your pairing code appears here.</div>
-<p class="note">کد را فقط در واتساپ خود وارد کنید و با هیچ‌کس به اشتراک نگذارید.<br><span class="en">Enter the code only in your own WhatsApp. Never share it.</span></p>
-</section>
-<div class="footer">RAHMAN-MD · <span id="year"></span></div>
-</main>
+<header class="topbar">
+ <div class="brand"><div class="logo">ϟ</div><div><h1>RAHMAN-ANTI</h1><p>محافظ و مدیریت گروه واتساپ | WhatsApp Group Guardian</p></div></div>
+ <div class="top-actions"><button class="icon-btn" id="menuOpen" aria-label="بازکردن منو">☰</button></div>
+</header>
+<div class="drawer" id="drawer"><div class="drawer-box"><div class="drawer-head"><b>منو | Menu</b><button class="drawer-close" id="menuClose">×</button></div><a class="nav-item active" href="#pair">⚡ اتصال واتساپ</a><a class="nav-item" href="#services">🛡️ خدمات امنیتی</a><a class="nav-item" href="#help">ⓘ راهنمای اتصال</a></div></div>
+<div class="shell">
+ <aside class="sidebar"><div class="side-title">داشبورد | DASHBOARD</div><a class="nav-item active" href="#pair"><span class="nav-icon">⚡</span> اتصال واتساپ</a><a class="nav-item" href="#services"><span class="nav-icon">🛡</span> خدمات امنیتی</a><a class="nav-item" href="#help"><span class="nav-icon">ⓘ</span> راهنمای اتصال</a><div class="side-title">پشتیبانی | SUPPORT</div><a class="nav-item" href="#help"><span class="nav-icon">✉</span> راهنما و پرسش‌ها</a></aside>
+ <main class="content">
+  <section class="hero"><div class="hero-mark">ϟ</div><h2>RAHMAN-ANTI</h2><p>درگاه اتصال واتساپ | WhatsApp Pairing Portal</p></section>
+  <section class="panel" id="pair">
+   <div class="server-box"><div><div class="server-label">انتخاب سرویس | Service</div><div class="server-meta"><span>وضعیت سرور<strong id="serverState">در حال بررسی</strong></span><span>ظرفیت نشست‌ها<strong id="capacityLabel">۰ / ۱۵۰</strong></span></div></div><button class="server-select" type="button" disabled>سرویس اصلی ✓</button></div>
+   <div class="stats"><div class="stat"><span>نشست‌های آنلاین</span><strong id="onlineCount">۰</strong></div><div class="stat"><span>ظرفیت مصرف‌شده</span><strong id="usedCount">۰</strong></div><div class="stat"><span>ظرفیت باقی‌مانده</span><strong id="freeCount">۱۵۰</strong></div></div>
+   <div class="status-line"><i class="dot" id="statusDot"></i><span id="statusMessage">در حال دریافت وضعیت سرور...</span></div>
+   <label for="phone">شماره واتساپ | WhatsApp Number</label>
+   <input class="phone" id="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="15" placeholder="93700123456">
+   <p class="hint">کد کشور را وارد کنید؛ بدون + یا فاصله. / Include country code, digits only.</p>
+   <button class="primary" id="generate" type="button">🔑 ایجاد کد جفت‌سازی | Generate Pairing Code</button>
+   <div class="result" id="codeBox" aria-live="polite">کد جفت‌سازی شما اینجا نمایش داده می‌شود. / Your pairing code appears here.</div>
+   <div class="info-card" id="help"><h3>راهنمای اتصال | Connection Guide</h3><p>در واتساپ، بخش دستگاه‌های متصل (Linked Devices) را باز کنید، گزینه اتصال با شماره تلفن را انتخاب کنید و کد نمایش‌داده‌شده را وارد کنید. کد را با دیگران شریک نسازید.</p></div>
+  </section>
+  <section class="services" id="services"><article class="service-card"><span>🛡️</span><b>محافظت گروه | Group Protection</b><p>ابزارهای ضدلینک و ضداسپم برای گروه‌های واتساپ.</p></article><article class="service-card"><span>⚙️</span><b>مدیریت نشست | Session Management</b><p>نمایش وضعیت اتصال و بازیابی نشست ذخیره‌شده.</p></article><article class="service-card"><span>🌐</span><b>دو زبانه | Bilingual</b><p>رابط فارسی و انگلیسی برای کاربران.</p></article></section>
+  <div class="footer">RAHMAN-ANTI · ساخته‌شده توسط RAIS RAHMAN</div>
+ </main>
+</div>
 <script>
 const $=id=>document.getElementById(id);
 function digits(value){return value.replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[^0-9]/g,'').slice(0,15)}
 $('phone').addEventListener('input',()=>{$('phone').value=digits($('phone').value)});
+function fa(n){return new Intl.NumberFormat('fa-IR').format(n)}
 async function refreshStatus(){
  try{
   const response=await fetch('/health',{cache:'no-store'});
   if(!response.ok)throw new Error('HTTP '+response.status);
   const data=await response.json();
-  $('serverStatus').textContent=data.status==='online'?'آنلاین / Online':'آماده؛ واتساپ هنوز متصل نیست / Ready';
-  $('serverStatus').style.color=data.status==='online'?'var(--good)':'var(--warn)';
-  $('capacity').firstChild.textContent=String(data.activeSessions??0)+' / ';
-  $('limit').textContent=String(data.maxSessions??'—');
+  const active=Number(data.activeSessions)||0, limit=Number(data.maxSessions)||150;
+  $('serverState').textContent=data.status==='online'?'آنلاین / Online':'آماده / Ready';
+  $('serverState').style.color=data.status==='online'?'#25c6a2':'#eab45a';
+  $('capacityLabel').textContent=fa(active)+' / '+fa(limit);
+  $('onlineCount').textContent=fa(active);
+  $('usedCount').textContent=fa(active);
+  $('freeCount').textContent=fa(Math.max(0,limit-active));
+  $('statusDot').classList.toggle('online',true);
+  $('statusMessage').textContent=data.status==='online'?'سرور فعال است؛ اتصال واتساپ‌ها در حال پایش است. / Server is online.':'سرور آماده است؛ هنوز نشست واتساپ آنلاین نیست. / Server ready; no WhatsApp session is online yet.';
  }catch(error){
-  $('serverStatus').textContent='خطای ارتباط با سرور / Server unavailable';
-  $('serverStatus').style.color='var(--warn)';
+  $('serverState').textContent='در دسترس نیست';
+  $('statusMessage').textContent='ارتباط با سرور برقرار نشد. / Server unavailable.';
+  $('statusDot').classList.remove('online');
  }
 }
-refreshStatus();
+refreshStatus();setInterval(refreshStatus,15000);
 $('generate').addEventListener('click',async()=>{
- const phoneNumber=digits($('phone').value);
- const box=$('codeBox'),button=$('generate');
+ const phoneNumber=digits($('phone').value),box=$('codeBox'),button=$('generate');
  if(phoneNumber.length<8){box.textContent='شماره معتبر همراه کد کشور وارد کنید. / Enter a valid number with country code.';return}
  button.disabled=true;button.textContent='در حال اتصال... / Connecting...';
  box.textContent='درخواست ارسال شد؛ لطفاً منتظر بمانید. / Request sent; please wait.';
@@ -70,10 +87,14 @@ $('generate').addEventListener('click',async()=>{
    copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(data.pairingCode);copy.textContent='کپی شد / Copied'}catch{copy.textContent='کد را دستی انتخاب کنید / Select code manually'}});
    box.append(copy);
   }else if(data.session){const status=document.createElement('div');status.textContent='وضعیت / Status: '+data.session.status;box.append(status)}
+  refreshStatus();
  }catch(error){box.textContent='خطا / Error: '+error.message}
- finally{button.disabled=false;button.textContent='دریافت کد اتصال / Get pairing code'}
+ finally{button.disabled=false;button.textContent='🔑 ایجاد کد جفت‌سازی | Generate Pairing Code'}
 });
-$('year').textContent=new Date().getFullYear();
+$('menuOpen').addEventListener('click',()=>$('drawer').classList.add('open'));
+$('menuClose').addEventListener('click',()=>$('drawer').classList.remove('open'));
+$('drawer').addEventListener('click',event=>{if(event.target===$('drawer'))$('drawer').classList.remove('open')});
+$('drawer').querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>$('drawer').classList.remove('open')));
 </script>
 </body>
 </html>

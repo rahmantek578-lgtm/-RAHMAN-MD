@@ -176,13 +176,32 @@ async function create(phoneValue, onMessage, onParticipants, logger) {
   await persist();
   try {
     const result = await connect(session);
+    if (!result?.socket || !result?.auth) {
+      throw new Error('اتصال واتساپ ساخته نشد. دوباره تلاش کن. / WhatsApp socket was not created.');
+    }
+
+    // Wait for the underlying WebSocket to open instead of relying only on
+    // a fixed delay, which can expire before slow hosting/network startup.
+    await result.socket.waitForSocketOpen();
     await new Promise(resolve => setTimeout(resolve, 1500));
-    if (result.auth.state.creds.registered || session.socket?.user) {
+
+    if (session.closing || session.socket !== result.socket) {
+      throw new Error('اتصال واتساپ پیش از ساخت کد قطع شد. دوباره درخواست بده. / WhatsApp connection closed before the pairing code was created.');
+    }
+
+    if (result.auth.state.creds.registered || result.socket.user) {
       return { session: publicSession(session), pairingCode: null, message: 'این شماره از قبل متصل است. / This number is already linked.' };
     }
+
     const pairingCode = await result.socket.requestPairingCode(phoneNumber);
     return { session: publicSession(session), pairingCode, message: 'کد را فقط در بخش Linked devices واتساپ وارد کن. / Enter the code only in WhatsApp Linked devices.' };
   } catch (error) {
+    // Stop reconnect attempts and close any partially-created socket before
+    // removing its persisted session data.
+    session.closing = true;
+    if (session.reconnectTimer) clearTimeout(session.reconnectTimer);
+    try { session.socket?.end(error); } catch {}
+    session.socket = null;
     sessions.delete(session.id);
     await fs.rm(path.join(ROOT, session.id), { recursive: true, force: true }).catch(() => {});
     await persist();

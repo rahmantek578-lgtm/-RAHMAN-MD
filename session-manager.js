@@ -6,7 +6,10 @@ const { randomUUID } = require('node:crypto');
 
 const DATA_FILE = path.resolve(process.env.SESSIONS_FILE || 'data/sessions.json');
 const ROOT = path.resolve(process.env.SESSIONS_DIR || 'sessions');
-const MAX_SESSIONS = Math.max(1, Math.min(25, Number.parseInt(process.env.MAX_SESSIONS || '5', 10) || 5));
+const configuredLimit = Number.parseInt(process.env.MAX_SESSIONS || '150', 10);
+const MAX_SESSIONS = Number.isFinite(configuredLimit)
+  ? Math.max(1, Math.min(500, configuredLimit))
+  : 150;
 const sessions = new Map();
 let saveQueue = Promise.resolve();
 let baileysPromise;
@@ -49,7 +52,7 @@ async function load(onMessage, onParticipants, logger) {
   for (const row of rows.slice(0, MAX_SESSIONS)) {
     if (!row || !/^[a-f0-9-]{36}$/i.test(row.id)) continue;
     const phoneNumber = cleanNumber(row.phoneNumber);
-    if (!phoneNumber) continue;
+    if (!/^\d{8,15}$/.test(phoneNumber)) continue;
     const session = {
       id: row.id, phoneNumber, ownerNumber: cleanNumber(row.ownerNumber),
       mode: ['public', 'private'].includes(row.mode) ? row.mode : 'private',
@@ -159,10 +162,8 @@ async function connectOnce(session) {
 
 async function create(phoneValue, onMessage, onParticipants, logger) {
   const phoneNumber = cleanNumber(phoneValue);
-  // Each public pairing request owns only the WhatsApp account it is pairing.
-  // A global OWNER_NUMBER is optional and must not block public pairing.
   const ownerNumber = phoneNumber;
-  if (!/^\\d{8,15}$/.test(phoneNumber)) throw new Error('شماره واتساپ باید با کد کشور و ۸ تا ۱۵ رقم باشد. / Enter 8–15 digits including country code.');
+  if (!/^\d{8,15}$/.test(phoneNumber)) throw new Error('شماره واتساپ باید با کد کشور و ۸ تا ۱۵ رقم باشد. / Enter 8–15 digits including country code.');
   if (sessions.size >= MAX_SESSIONS) throw new Error('ظرفیت اتصال‌ها تکمیل است. / Session capacity reached.');
   if ([...sessions.values()].some(s => s.phoneNumber === phoneNumber)) throw new Error('این شماره قبلاً اضافه شده است. / This number is already registered.');
   const session = {

@@ -13,15 +13,15 @@ function response() {
   };
 }
 
-test('serves the bilingual WhatsApp pairing page without caching', async () => {
+test('serves the bilingual RAHMAN-ANTI pairing dashboard without caching', async () => {
   const handler = createPairPanel({ createSession: async () => ({}) });
   const res = response();
   await handler({ url: '/pair', method: 'GET' }, res);
   assert.equal(res.statusCode, 200);
-  assert.match(res.body, /RAHMAN-MD/);
+  assert.match(res.body, /RAHMAN-ANTI/);
   assert.match(res.body, /fetch\('\/health'/);
-  assert.match(res.body, /نشست‌های فعال/);
-  assert.doesNotMatch(res.body, /for\(let i=1;i<=200/);
+  assert.match(res.body, /نشست‌های آنلاین/);
+  assert.match(res.body, /Generate Pairing Code/);
   assert.equal(res.headers['cache-control'], 'no-store');
 });
 
@@ -50,7 +50,6 @@ test('creates a session and returns its pairing code', async () => {
   assert.deepEqual(received, { phone: '93700123456', owner: '93700987654' });
   assert.equal(JSON.parse(res.body).pairingCode, '12345678');
 });
-
 
 test('rejects oversized pairing requests without creating a session or sending twice', async () => {
   let created = false;

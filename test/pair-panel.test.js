@@ -13,14 +13,14 @@ function response() {
   };
 }
 
-test('serves the bilingual RAHMAN-ANTI pairing dashboard without caching', async () => {
+test('serves the RAHMAN-MD pairing dashboard without caching', async () => {
   const handler = createPairPanel({ createSession: async () => ({}) });
   const res = response();
   await handler({ url: '/pair', method: 'GET' }, res);
   assert.equal(res.statusCode, 200);
-  assert.match(res.body, /RAHMAN-ANTI/);
+  assert.match(res.body, /RAHMAN-MD/);
   assert.match(res.body, /fetch\('\/health'/);
-  assert.match(res.body, /اتصال‌های فعال/);
+  assert.match(res.body, /activeCount/);
   assert.match(res.body, /ایجاد کد جفت‌سازی/);
   assert.equal(res.headers['cache-control'], 'no-store');
 });

@@ -4,128 +4,80 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090812">
-<title>RAHMAN-MD | WhatsApp Pairing Portal</title>
+<title>RAHMAN-MD | AI Assistant · Cloud Gateway</title>
 <style>
-:root{color-scheme:dark;--bg:#090812;--panel:#12111f;--card:#19172a;--line:#302b46;--purple:#9565ef;--violet:#bd8cff;--text:#f7f4ff;--muted:#aaa5bb;--green:#22d3ad;--amber:#f3bd65}
+:root{color-scheme:dark;--bg:#090812;--surface:#171526;--surface2:#211d35;--line:#39334f;--purple:#7867ed;--violet:#aa68d9;--cyan:#19c9ad;--text:#f7f4ff;--muted:#aaa5bb}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -12%,#35205b 0,transparent 43%),radial-gradient(ellipse at 100% 60%,#211332 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.75 Tahoma,Arial,sans-serif}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#38215f 0,transparent 43%),radial-gradient(ellipse at 100% 52%,#251332 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.8 Tahoma,Arial,sans-serif}
 button,input,select{font:inherit}
-.topbar{height:76px;padding:0 max(18px,calc((100% - 1080px)/2));display:flex;align-items:center;justify-content:space-between;background:#0d0b17ed;border-bottom:1px solid #ffffff12;position:sticky;top:0;z-index:5;backdrop-filter:blur(16px)}
-.brand{display:flex;align-items:center;gap:12px}.mark{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#7059df,#b05bd1);font-size:27px;font-weight:bold;box-shadow:0 8px 24px #8d5de755}.brand-name{font-size:17px;font-weight:900;letter-spacing:1px}.brand-sub{font-size:10px;color:var(--muted);margin-top:-4px}.top-actions{display:flex;gap:9px}.top-btn{border:1px solid #ffffff1b;background:#ffffff08;color:#eee9ff;border-radius:12px;padding:9px 13px}
-.shell{width:min(100% - 30px,1030px);margin:30px auto 55px}
-.eyebrow{text-align:center;color:#c6a5ff;font-size:11px;letter-spacing:3px;font-weight:bold}.hero{text-align:center;margin:8px auto 25px}.hero-mark{width:94px;height:94px;margin:0 auto 10px;border-radius:28px;display:grid;place-items:center;font-size:54px;font-weight:bold;background:linear-gradient(145deg,#735ee7,#a44fbd);border:1px solid #d5b7ff55;box-shadow:0 14px 45px #8455d94d,inset 0 1px #ffffff55}.hero h1{font-size:clamp(25px,5vw,36px);line-height:1.25;margin:0;color:#d5baff;letter-spacing:1px}.hero p{margin:7px 0 0;color:#c1bbd0;font-size:13px}
-.panel{background:linear-gradient(145deg,#171526f5,#12111df5);border:1px solid #39314e;border-radius:25px;padding:clamp(16px,3vw,28px);box-shadow:0 25px 80px #0008}
-.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.section-head h2{font-size:17px;margin:0}.section-tag{font-size:10px;color:#c8b4ef;border:1px solid #7254a966;background:#6f4ab51c;border-radius:999px;padding:5px 10px;white-space:nowrap}
-.server-card{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;padding:19px;border-radius:19px;border:1px solid #51416d;background:linear-gradient(115deg,#28213d,#1e1b30 70%,#241a36)}
-.server-label{font-size:11px;color:#b9b1ca}.server-name{font-size:18px;font-weight:800;margin:1px 0 10px}.server-stats{display:flex;gap:25px;flex-wrap:wrap}.stat{font-size:11px;color:var(--muted)}.stat strong{display:block;color:#fff;font-size:20px;line-height:1.35;font-weight:800}.status{display:inline-flex;align-items:center;gap:7px;color:var(--amber)!important}.dot{width:8px;height:8px;border-radius:50%;background:var(--amber);display:inline-block;box-shadow:0 0 12px currentColor}.server-select{min-width:175px;border:1px solid #665783;background:#171426;color:#f5efff;border-radius:13px;padding:12px}
-.notice{margin:17px 0;padding:15px 17px;border:1px solid #177b685c;background:linear-gradient(100deg,#103a3466,#16352f55);border-radius:17px;color:#d8f8ef}.notice-title{font-weight:800;color:#54e1c1;margin-bottom:4px}.notice p{margin:0;font-size:13px}
-.pair-grid{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px;align-items:start;margin-top:20px}.form-card,.guide-card{border:1px solid var(--line);background:#100f1b;border-radius:19px;padding:20px}.form-card h3,.guide-card h3{font-size:16px;margin:0 0 14px}.field-label{display:block;font-size:13px;font-weight:bold;margin-bottom:8px}.phone{width:100%;height:59px;border:1px solid #4b4263;border-radius:14px;background:#211d30;color:white;padding:12px 16px;text-align:left;direction:ltr;font:22px Arial,sans-serif;outline:none}.phone:focus{border-color:#a17aff;box-shadow:0 0 0 3px #9565ef24}.hint{font-size:11px;color:var(--muted);margin:8px 0 15px}.primary{width:100%;min-height:57px;border:0;border-radius:14px;background:linear-gradient(100deg,#6c63e8,#a451c3);color:#fff;font-weight:900;font-size:16px;box-shadow:0 10px 25px #8154d944;cursor:pointer}.primary:disabled{opacity:.6;cursor:wait}.result{margin-top:14px;min-height:72px;border:1px dashed #55486e;border-radius:14px;background:#171422;padding:14px;text-align:center;color:#bdb5cd;font-size:13px;overflow-wrap:anywhere}.result strong{display:block;direction:ltr;letter-spacing:8px;font:bold 32px Arial;color:#fff;margin:6px}.copy{border:1px solid #8d70d2;border-radius:9px;background:#4e3a7c;color:white;padding:7px 15px;margin-top:7px}
-.steps{list-style:none;padding:0;margin:0;counter-reset:step}.steps li{counter-increment:step;display:flex;gap:10px;align-items:flex-start;margin:12px 0;color:#d7d1e2;font-size:12px}.steps li:before{content:counter(step);flex:0 0 24px;height:24px;border-radius:8px;display:grid;place-items:center;background:#7656ba33;color:#d4b6ff;font-weight:bold}.guide-note{margin-top:15px;padding-top:13px;border-top:1px solid #ffffff12;color:var(--muted);font-size:11px}
-.faq{margin-top:24px;border-top:1px solid #ffffff12;padding-top:18px}.faq h3{margin:0 0 10px;font-size:16px}.faq details{background:#171523;border:1px solid #332d45;border-radius:12px;padding:11px 14px;margin:8px 0}.faq summary{cursor:pointer;font-size:13px;font-weight:bold}.faq details p{font-size:12px;color:var(--muted);margin:8px 0 0}.footer{text-align:center;color:#8f899f;font-size:11px;margin-top:22px}
-@media(max-width:720px){.shell{margin-top:22px}.pair-grid{grid-template-columns:1fr}.server-card{grid-template-columns:1fr}.server-select{width:100%}.server-stats{gap:18px}.topbar{height:68px}.brand-name{font-size:15px}.top-btn{padding:8px 10px}}
-@media(max-width:420px){.hero-mark{width:80px;height:80px;border-radius:24px;font-size:46px}.panel{padding:14px;border-radius:20px}.server-card{padding:15px}.server-stats{justify-content:space-between;gap:10px}.stat strong{font-size:18px}.form-card,.guide-card{padding:15px}}
+.topbar{height:78px;padding:0 max(18px,calc((100% - 1080px)/2));display:flex;align-items:center;justify-content:space-between;background:#100e1cf0;border-bottom:1px solid #ffffff14;position:sticky;top:0;z-index:5;backdrop-filter:blur(18px)}
+.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(145deg,#655ce4,#b45bc9);box-shadow:0 8px 25px #8d5de766,inset 0 1px #ffffff66;color:white;font-size:19px;font-weight:1000;letter-spacing:-2px;border:1px solid #ffffff35}.brand-name{font-size:17px;font-weight:900;letter-spacing:1px}.brand-sub{font-size:10px;color:#aaa5bb;margin-top:-5px}.top-actions{display:flex;gap:9px}.icon-btn{width:45px;height:45px;border:1px solid #ffffff1b;background:#ffffff0a;color:#eee9ff;border-radius:50%;font-size:20px;cursor:pointer}
+.shell{width:min(100% - 28px,760px);margin:30px auto 48px}
+.hero{text-align:center;margin:16px auto 28px}.hero-mark{width:108px;height:108px;margin:0 auto 14px;border-radius:34px;display:grid;place-items:center;background:linear-gradient(145deg,#7062ec,#a44fbd);border:1px solid #d5b7ff70;box-shadow:0 16px 48px #8455d966,inset 0 2px #ffffff66;color:white;font-size:39px;font-weight:1000;letter-spacing:-4px;text-shadow:0 3px 8px #30205a}.hero h1{font-size:clamp(27px,6vw,38px);line-height:1.25;margin:0;color:#d5baff;letter-spacing:1.5px}.hero p{margin:8px 0 0;color:#c1bbd0;font-size:13px}.hero .eyebrow{font-size:10px;color:#b99bfa;letter-spacing:3px;font-weight:bold;margin-bottom:12px}
+.panel{background:linear-gradient(145deg,#1a1829f7,#12111ef7);border:1px solid #443956;border-radius:28px;padding:clamp(16px,3vw,27px);box-shadow:0 25px 85px #0009}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.section-head h2{font-size:17px;margin:0}.section-tag{font-size:10px;color:#d0b9ff;border:1px solid #7254a966;background:#6f4ab51c;border-radius:999px;padding:5px 11px;white-space:nowrap}
+.server-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:15px;align-items:center;padding:20px;border-radius:22px;border:1px solid #514575;background:linear-gradient(115deg,#2b2442,#211d35 68%,#2c1d3d);box-shadow:inset 0 1px #ffffff12}
+.server-topline{font-size:11px;color:#bdb4d2}.server-name{font-size:18px;font-weight:900;margin:2px 0 12px}.server-stats{display:flex;gap:25px;flex-wrap:wrap}.stat{font-size:11px;color:#aaa5bb}.stat strong{display:block;color:#fff;font-size:21px;line-height:1.4;font-weight:900}.status{display:inline-flex;align-items:center;gap:7px;color:#f4c66f!important;font-size:15px!important}.dot{width:8px;height:8px;border-radius:50%;background:#f4c66f;display:inline-block;box-shadow:0 0 12px currentColor}.server-select{min-width:155px;border:1px solid #665783;background:#171426;color:#f5efff;border-radius:14px;padding:13px}
+.notice{margin:18px 0;padding:16px 18px;border:1px solid #177b685c;background:linear-gradient(110deg,#103a3466,#16352f55);border-radius:20px;color:#e0fff7;position:relative}.notice-row{display:flex;gap:13px;align-items:flex-start}.info-icon{flex:0 0 34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#11b99d;color:#062d29;font-size:21px;font-weight:900}.notice p{margin:0;font-size:13px}.notice strong{color:#54e1c1}.notice a{color:#a9a0ff}.guide-toggle{width:100%;margin-top:14px;padding:12px 4px 0;border:0;border-top:1px solid #ffffff12;background:none;color:#44d7bd;font-weight:bold;cursor:pointer}.guide-extra{display:none;padding:12px 2px 0;color:#c9e9e2;font-size:12px}.guide-extra.open{display:block}
+.pair-grid{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:16px;align-items:start;margin-top:20px}.form-card,.guide-card{border:1px solid #383149;background:linear-gradient(145deg,#151321,#100f1b);border-radius:21px;padding:20px}.form-card h3,.guide-card h3{font-size:16px;margin:0 0 16px}.field-label{display:block;font-size:13px;font-weight:bold;margin-bottom:9px}.phone{width:100%;height:62px;border:1px solid #514663;border-radius:16px;background:#282333;color:white;padding:12px 17px;text-align:left;direction:ltr;font:22px Arial,sans-serif;outline:none;box-shadow:inset 0 2px 8px #0003}.phone:focus{border-color:#a17aff;box-shadow:0 0 0 3px #9565ef24}.hint{font-size:11px;color:#aaa5bb;margin:8px 0 15px}.primary{width:100%;min-height:58px;border:0;border-radius:15px;background:linear-gradient(100deg,#655fe5,#a64fc5);color:#fff;font-weight:900;font-size:16px;box-shadow:0 10px 25px #8154d944;cursor:pointer}.primary:disabled{opacity:.6;cursor:wait}.result{margin-top:14px;min-height:76px;border:1px dashed #665580;border-radius:15px;background:#1b1728;padding:14px;text-align:center;color:#bdb5cd;font-size:13px;overflow-wrap:anywhere}.result strong{display:block;direction:ltr;letter-spacing:8px;font:bold 32px Arial;color:#fff;margin:6px}.copy{border:1px solid #8d70d2;border-radius:9px;background:#4e3a7c;color:white;padding:7px 15px;margin-top:7px}
+.steps{list-style:none;padding:0;margin:0;counter-reset:step}.steps li{counter-increment:step;display:flex;gap:10px;align-items:flex-start;margin:13px 0;color:#d7d1e2;font-size:12px}.steps li:before{content:counter(step);flex:0 0 25px;height:25px;border-radius:9px;display:grid;place-items:center;background:#7656ba40;color:#d4b6ff;font-weight:bold}.guide-note{margin-top:15px;padding-top:13px;border-top:1px solid #ffffff12;color:#aaa5bb;font-size:11px}
+.faq{margin-top:24px;border-top:1px solid #ffffff12;padding-top:18px}.faq h3{margin:0 0 10px;font-size:16px}.faq details{background:#191625;border:1px solid #383149;border-radius:13px;padding:12px 15px;margin:9px 0}.faq summary{cursor:pointer;font-size:13px;font-weight:bold}.faq details p{font-size:12px;color:#aaa5bb;margin:8px 0 0}.footer{text-align:center;color:#8f899f;font-size:11px;margin-top:23px}
+@media(max-width:620px){.topbar{height:70px}.shell{margin-top:22px}.pair-grid{grid-template-columns:1fr}.server-card{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:17px}.server-select{min-width:118px;width:100%;grid-column:2;grid-row:1/3;align-self:center}.server-stats{gap:15px}.stat strong{font-size:19px}.hero-mark{width:94px;height:94px;border-radius:30px;font-size:34px}.form-card,.guide-card{padding:17px}}
+@media(max-width:390px){.brand-name{font-size:15px}.brand-sub{font-size:9px}.brand-mark{width:43px;height:43px}.icon-btn{width:41px;height:41px}.server-card{grid-template-columns:1fr}.server-select{grid-column:1;grid-row:auto}.server-stats{justify-content:space-between}.panel{padding:14px}.hero{margin-top:12px}}
 </style>
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><div class="mark" aria-label="RAHMAN-MD logo">RM</div><div><div class="brand-name">RAHMAN-MD</div><div class="brand-sub">AI ASSISTANT · CLOUD GATEWAY</div></div></div>
-  <div class="top-actions"><button class="top-btn" id="langBtn" type="button">FA / EN</button><button class="top-btn" id="menuBtn" type="button" aria-label="رفتن به بخش اتصال">☰</button></div>
+ <div class="brand"><div class="brand-mark" aria-label="RAHMAN-MD logo">RM</div><div><div class="brand-name">RAHMAN-MD</div><div class="brand-sub">AI ASSISTANT · CLOUD GATEWAY</div></div></div>
+ <div class="top-actions"><button class="icon-btn" id="themeBtn" type="button" aria-label="تغییر رنگ">◉</button><button class="icon-btn" id="menuBtn" type="button" aria-label="رفتن به بخش اتصال">☰</button></div>
 </header>
 <main class="shell">
-  <div class="eyebrow">SECURE CONNECTION · 01</div>
-  <section class="hero"><div class="hero-mark" aria-label="RAHMAN-MD logo">RM</div><h1>RAHMAN-MD</h1><p>دستیار هوش مصنوعی | درگاه ابری<br>AI Assistant | Cloud Gateway</p></section>
-  <section class="panel" id="connection">
-    <div class="section-head"><h2>مدیریت اتصال | Connection Control</h2><span class="section-tag">PAIRING PORTAL</span></div>
-    <div class="server-card">
-      <div>
-        <div class="server-label">سرور انتخاب‌شده / SELECTED SERVER</div>
-        <div class="server-name">سرور اصلی رحمان / RAHMAN PRIMARY</div>
-        <div class="server-stats">
-          <div class="stat">وضعیت سرور / STATUS<strong class="status" id="serverState"><i class="dot"></i> در حال بررسی</strong></div>
-          <div class="stat">اتصال‌های فعال / ACTIVE<strong id="activeCount">--</strong></div>
-          <div class="stat">ظرفیت تنظیم‌شده / CAPACITY<strong id="limitCount">--</strong></div>
-        </div>
-      </div>
-      <select class="server-select" id="serverPick" aria-label="انتخاب سرور"><option value="primary">سرور اصلی | Primary</option></select>
+ <section class="hero"><div class="eyebrow">SMART · SECURE · CLOUD</div><div class="hero-mark" aria-label="RAHMAN-MD logo">RM</div><h1>RAHMAN-MD</h1><p>دستیار هوش مصنوعی | درگاه ابری<br>AI Assistant | Cloud Gateway</p></section>
+ <section class="panel" id="connection">
+  <div class="section-head"><h2>انتخاب سرور | SERVER SELECTION</h2><span class="section-tag">SECURE PORTAL</span></div>
+  <div class="server-card">
+   <div><div class="server-topline">سرور انتخاب‌شده / SELECTED SERVER</div><div class="server-name">سرور اصلی رحمان / RAHMAN PRIMARY</div>
+    <div class="server-stats">
+     <div class="stat">وضعیت / STATUS<strong class="status" id="serverState"><i class="dot"></i> در حال بررسی</strong></div>
+     <div class="stat">فعال / ACTIVE<strong id="activeCount">--</strong></div>
+     <div class="stat">ظرفیت / CAPACITY<strong id="limitCount">--</strong></div>
     </div>
-    <div class="notice"><div class="notice-title">● اتصال امن واتساپ / SECURE WHATSAPP LINK</div><p>شماره را با کد کشور وارد کنید. کد جفت‌سازی فقط در همین صفحه و پس از پاسخ واقعی سرور نمایش داده می‌شود. / Enter your number with country code. The pairing code appears only after a real server response.</p></div>
-    <div class="pair-grid">
-      <section class="form-card">
-        <h3>اتصال حساب واتساپ | Link WhatsApp Account</h3>
-        <label class="field-label" for="phone">شماره واتساپ با کد کشور / PHONE NUMBER</label>
-        <input class="phone" id="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="15" placeholder="93700123456">
-        <p class="hint">فقط عدد وارد کنید؛ بدون + و فاصله. / Digits only, no plus sign or spaces.</p>
-        <button class="primary" id="generate" type="button">ایجاد کد جفت‌سازی / دریافت کد ۸ رقمی / GET PAIRING CODE</button>
-        <div class="result" id="codeBox" aria-live="polite">کد اتصال پس از پاسخ سرور اینجا نمایش داده می‌شود. / Your code will appear here.</div>
-      </section>
-      <aside class="guide-card">
-        <h3>روش اتصال | HOW TO CONNECT</h3>
-        <ol class="steps">
-          <li>واتساپ را باز کنید. / Open WhatsApp.</li>
-          <li>به دستگاه‌های متصل بروید. / Open Linked Devices.</li>
-          <li>«اتصال با شماره تلفن» را بزنید. / Choose Link with phone number.</li>
-          <li>کد ۸ رقمی را وارد کنید. / Enter the 8-digit code.</li>
-        </ol>
-        <div class="guide-note">هر شماره، نشست مستقل خودش را دارد. وضعیت واقعی اتصال در پنل نمایش داده می‌شود. / Each number has its own session.</div>
-      </aside>
-    </div>
-    <section class="faq"><h3>سؤالات متداول | FAQ</h3>
-      <details><summary>چرا کد دریافت نمی‌کنم؟ / Why is no code generated?</summary><p>سرور باید آنلاین باشد و درخواست اتصال را با موفقیت پردازش کند. اگر خطا دیدید، متن خطا را بررسی کنید. / The server must be online and accept the request.</p></details>
-      <details><summary>آیا اتصال همیشه فعال می‌ماند؟ / Does it stay online forever?</summary><p>نشست ذخیره می‌شود و سیستم برای اتصال مجدد تلاش می‌کند؛ با این حال، پایداری به سرور، فضای ذخیره‌سازی و محدودیت‌های واتساپ وابسته است. / Reconnection is attempted, but uninterrupted uptime cannot be guaranteed.</p></details>
-      <details><summary>چند حساب قابل اتصال است؟ / How many accounts can connect?</summary><p>عدد ظرفیت از تنظیمات واقعی سرور خوانده می‌شود؛ ظرفیت عملی به منابع سرور و تعداد نشست‌های هم‌زمان بستگی دارد. / Actual capacity depends on server resources.</p></details>
-    </section>
+   </div>
+   <select class="server-select" id="serverPick" aria-label="انتخاب سرور"><option value="primary">انتخاب کنید / Primary</option></select>
+  </div>
+  <div class="notice"><div class="notice-row"><div class="info-icon">i</div><p>یک سرور انتخاب کنید، شماره واتساپ خود را وارد کنید و روی <strong>ایجاد کد جفت‌سازی</strong> بزنید تا کد ۸ رقمی دریافت کنید. / Select a server, enter your WhatsApp number, then request your 8-digit pairing code.</p></div>
+   <button class="guide-toggle" id="guideToggle" type="button">نمایش دستورالعمل‌ها / SHOW INSTRUCTIONS　⌄</button>
+   <div class="guide-extra" id="guideExtra">۱. واتساپ را باز کنید. / Open WhatsApp.<br>۲. دستگاه‌های متصل را انتخاب کنید. / Open Linked Devices.<br>۳. اتصال با شماره تلفن را بزنید. / Choose Link with phone number.<br>۴. کد ۸ رقمی را وارد کنید. / Enter the 8-digit code.</div>
+  </div>
+  <div class="pair-grid">
+   <section class="form-card"><h3>اتصال حساب واتساپ | LINK WHATSAPP</h3>
+    <label class="field-label" for="phone">شماره واتساپ / WHATSAPP NUMBER</label>
+    <input class="phone" id="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="15" placeholder="93700123456">
+    <p class="hint">کد کشور را وارد کنید؛ بدون + و فاصله. / Include country code, digits only.</p>
+    <button class="primary" id="generate" type="button">ایجاد کد جفت‌سازی / GET PAIRING CODE</button>
+    <div class="result" id="codeBox" aria-live="polite">کد اتصال پس از پاسخ سرور اینجا نمایش داده می‌شود. / Your code will appear here.</div>
+   </section>
+   <aside class="guide-card"><h3>روش اتصال | HOW TO CONNECT</h3><ol class="steps"><li>واتساپ را باز کنید. / Open WhatsApp.</li><li>به دستگاه‌های متصل بروید. / Open Linked Devices.</li><li>«اتصال با شماره تلفن» را بزنید. / Choose Link with phone number.</li><li>کد ۸ رقمی را وارد کنید. / Enter the 8-digit code.</li></ol><div class="guide-note">هر شماره نشست مستقل خودش را دارد. / Each number has its own session.</div></aside>
+  </div>
+  <section class="faq"><h3>سؤالات متداول | FAQ</h3>
+   <details><summary>چرا کد دریافت نمی‌کنم؟ / Why is no code generated?</summary><p>سرور باید آنلاین باشد و درخواست اتصال را پردازش کند. / The server must be online and accept the request.</p></details>
+   <details><summary>آیا اتصال همیشه فعال می‌ماند؟ / Does it stay online?</summary><p>پایداری به سرور، فضای ذخیره‌سازی و محدودیت‌های واتساپ بستگی دارد. / Uptime depends on hosting, storage and WhatsApp limits.</p></details>
+   <details><summary>چند حساب قابل اتصال است؟ / How many accounts?</summary><p>ظرفیت واقعی از تنظیمات سرور خوانده می‌شود و به منابع آن بستگی دارد. / Actual capacity depends on server resources.</p></details>
   </section>
-  <footer class="footer">RAHMAN-MD · CREATED BY RAIS RAHMAN · PERSIAN | ENGLISH</footer>
+ </section>
+ <footer class="footer">RAHMAN-MD · CREATED BY RAIS RAHMAN · PERSIAN | ENGLISH</footer>
 </main>
 <script>
 'use strict';
 const byId=id=>document.getElementById(id);
-function digits(value){
-  return String(value).replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
-    .replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[^0-9]/g,'').slice(0,15);
-}
+function digits(value){return String(value).replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[^0-9]/g,'').slice(0,15);}
 byId('phone').addEventListener('input',()=>{byId('phone').value=digits(byId('phone').value);});
 byId('menuBtn').addEventListener('click',()=>byId('connection').scrollIntoView({behavior:'smooth',block:'start'}));
-byId('langBtn').addEventListener('click',()=>{document.documentElement.lang=document.documentElement.lang==='fa'?'en':'fa';document.documentElement.dir=document.documentElement.lang==='fa'?'rtl':'ltr';});
-async function refreshStatus(){
-  const state=byId('serverState');
-  try{
-    const response=await fetch('/health',{cache:'no-store'});
-    if(!response.ok)throw new Error('HTTP '+response.status);
-    const data=await response.json();
-    const online=data.status==='online';
-    state.innerHTML='<i class="dot"></i> '+(online?'فعال / ONLINE':'آماده / READY');
-    state.style.color=online?'var(--green)':'var(--amber)';
-    state.querySelector('.dot').style.background=online?'var(--green)':'var(--amber)';
-    byId('activeCount').textContent=new Intl.NumberFormat('fa-IR').format(Number(data.activeSessions)||0);
-    byId('limitCount').textContent=new Intl.NumberFormat('fa-IR').format(Number(data.maxSessions)||0);
-  }catch(error){
-    state.textContent='قطع / OFFLINE';state.style.color='#ff8585';
-    byId('activeCount').textContent='--';byId('limitCount').textContent='--';
-  }
-}
+byId('themeBtn').addEventListener('click',()=>{document.body.classList.toggle('alt-theme');});
+byId('guideToggle').addEventListener('click',()=>{const box=byId('guideExtra');box.classList.toggle('open');byId('guideToggle').textContent=box.classList.contains('open')?'پنهان‌کردن دستورالعمل‌ها / HIDE INSTRUCTIONS　⌃':'نمایش دستورالعمل‌ها / SHOW INSTRUCTIONS　⌄';});
+async function refreshStatus(){const state=byId('serverState');try{const response=await fetch('/health',{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();const online=data.status==='online';state.innerHTML='<i class="dot"></i> '+(online?'فعال / ONLINE':'آماده / READY');state.style.color=online?'var(--cyan)':'#f4c66f';state.querySelector('.dot').style.background=online?'var(--cyan)':'#f4c66f';byId('activeCount').textContent=new Intl.NumberFormat('fa-IR').format(Number(data.activeSessions)||0);byId('limitCount').textContent=new Intl.NumberFormat('fa-IR').format(Number(data.maxSessions)||0);}catch(error){state.textContent='قطع / OFFLINE';state.style.color='#ff8585';byId('activeCount').textContent='--';byId('limitCount').textContent='--';}}
 refreshStatus();setInterval(refreshStatus,15000);
-byId('generate').addEventListener('click',async()=>{
-  const phone=digits(byId('phone').value),box=byId('codeBox'),button=byId('generate');
-  if(phone.length<8){box.textContent='شماره معتبر همراه کد کشور وارد کنید. / Enter a valid number with country code.';return;}
-  button.disabled=true;button.textContent='در حال درخواست... / REQUESTING';
-  box.textContent='درخواست به سرور ارسال شد... / Sending request to server...';
-  try{
-    const response=await fetch('/pair/api/create',{method:'POST',headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify({phoneNumber:phone})});
-    const data=await response.json().catch(()=>({error:'پاسخ سرور قابل خواندن نیست. / Invalid server response.'}));
-    if(!response.ok)throw new Error(data.error||('HTTP '+response.status));
-    box.replaceChildren();
-    const message=document.createElement('div');message.textContent=data.message||'درخواست انجام شد. / Request completed.';box.append(message);
-    if(data.pairingCode){
-      const code=document.createElement('strong');code.textContent=data.pairingCode;box.append(code);
-      const copy=document.createElement('button');copy.className='copy';copy.type='button';copy.textContent='کپی کد / COPY';
-      copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(data.pairingCode);copy.textContent='کپی شد / COPIED';}catch{copy.textContent='کد را دستی انتخاب کنید / SELECT CODE';}});
-      box.append(copy);
-    }else if(data.session){const status=document.createElement('div');status.textContent='وضعیت نشست / SESSION: '+data.session.status;box.append(status);}
-    refreshStatus();
-  }catch(error){box.textContent='خطا / ERROR: '+error.message;}
-  finally{button.disabled=false;button.textContent='ایجاد کد جفت‌سازی / دریافت کد ۸ رقمی / GET PAIRING CODE';}
-});
+byId('generate').addEventListener('click',async()=>{const phone=digits(byId('phone').value),box=byId('codeBox'),button=byId('generate');if(phone.length<8){box.textContent='شماره معتبر همراه کد کشور وارد کنید. / Enter a valid number with country code.';return;}button.disabled=true;button.textContent='در حال درخواست... / REQUESTING';box.textContent='درخواست به سرور ارسال شد... / Sending request to server...';try{const response=await fetch('/pair/api/create',{method:'POST',headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify({phoneNumber:phone})});const data=await response.json().catch(()=>({error:'پاسخ سرور قابل خواندن نیست. / Invalid server response.'}));if(!response.ok)throw new Error(data.error||('HTTP '+response.status));box.replaceChildren();const message=document.createElement('div');message.textContent=data.message||'درخواست انجام شد. / Request completed.';box.append(message);if(data.pairingCode){const code=document.createElement('strong');code.textContent=data.pairingCode;box.append(code);const copy=document.createElement('button');copy.className='copy';copy.type='button';copy.textContent='کپی کد / COPY';copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(data.pairingCode);copy.textContent='کپی شد / COPIED';}catch{copy.textContent='کد را دستی انتخاب کنید / SELECT CODE';}});box.append(copy);}else if(data.session){const status=document.createElement('div');status.textContent='وضعیت نشست / SESSION: '+data.session.status;box.append(status);}refreshStatus();}catch(error){box.textContent='خطا / ERROR: '+error.message;}finally{button.disabled=false;button.textContent='ایجاد کد جفت‌سازی / GET PAIRING CODE';}});
 </script>
 </body>
 </html>

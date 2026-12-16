@@ -20,8 +20,8 @@ test('serves the bilingual RAHMAN-ANTI pairing dashboard without caching', async
   assert.equal(res.statusCode, 200);
   assert.match(res.body, /RAHMAN-ANTI/);
   assert.match(res.body, /fetch\('\/health'/);
-  assert.match(res.body, /نشست‌های آنلاین/);
-  assert.match(res.body, /Generate Pairing Code/);
+  assert.match(res.body, /اتصال‌های فعال/);
+  assert.match(res.body, /ایجاد کد جفت‌سازی/);
   assert.equal(res.headers['cache-control'], 'no-store');
 });
 

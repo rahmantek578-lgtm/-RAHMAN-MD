@@ -28,30 +28,30 @@ button,input,select{font:inherit}
 </head>
 <body>
 <header class="topbar">
- <div class="brand"><div class="brand-mark" aria-label="RAHMAN-MD logo">RM</div><div><div class="brand-name">RAHMAN-MD</div><div class="brand-sub">AI ASSISTANT · CLOUD GATEWAY</div></div></div>
+ <div class="brand"><div class="brand-mark" aria-label="RAHMAN-MD logo">RM</div><div><div class="brand-name">RAHMAN-MD</div><div class="brand-sub">دستیار هوش مصنوعی و درگاه ابری</div></div></div>
  <div class="top-actions"><button class="icon-btn" id="themeBtn" type="button" aria-label="تغییر رنگ">◉</button><button class="icon-btn" id="menuBtn" type="button" aria-label="رفتن به بخش اتصال">☰</button></div>
 </header>
 <main class="shell">
- <section class="hero"><div class="eyebrow">SMART · SECURE · CLOUD</div><div class="hero-mark" aria-label="RAHMAN-MD logo">RM</div><h1>RAHMAN-MD</h1><p>دستیار هوش مصنوعی | درگاه ابری<br>AI Assistant | Cloud Gateway</p></section>
+ <section class="hero"><div class="eyebrow">RAHMAN-MD · CLOUD PAIRING</div><div class="hero-mark" aria-label="RAHMAN-MD logo">RM</div><h1>RAHMAN-MD</h1><p>دستیار هوش مصنوعی و درگاه ابری</p></section>
  <section class="panel" id="connection">
-  <div class="section-head"><h2>انتخاب سرور | SERVER SELECTION</h2><span class="section-tag">SECURE PORTAL</span></div>
+  <div class="section-head"><h2>انتخاب سرور</h2><span class="section-tag">SECURE PORTAL</span></div>
   <div class="server-card">
-   <div><div class="server-topline">سرور انتخاب‌شده / SELECTED SERVER</div><div class="server-name">سرور اصلی رحمان / RAHMAN PRIMARY</div>
+   <div><div class="server-topline">انتخاب سرور</div><div class="server-name">سرور اصلی رحمان / RAHMAN PRIMARY</div>
     <div class="server-stats">
-     <div class="stat">وضعیت / STATUS<strong class="status" id="serverState"><i class="dot"></i> در حال بررسی</strong></div>
-     <div class="stat">فعال / ACTIVE<strong id="activeCount">--</strong></div>
-     <div class="stat">ظرفیت / CAPACITY<strong id="limitCount">--</strong></div>
+     <div class="stat">فعال<strong class="status" id="serverState"><i class="dot"></i> در حال بررسی</strong></div>
+     <div class="stat">محدودیت<strong id="activeCount">--</strong></div>
+     <div class="stat"><strong id="limitCount">--</strong></div>
     </div>
    </div>
-   <select class="server-select" id="serverPick" aria-label="انتخاب سرور"><option value="primary">انتخاب کنید / Primary</option></select>
+   <select class="server-select" id="serverPick" aria-label="انتخاب سرور"><option value="primary">انتخاب کنید</option></select>
   </div>
-  <div class="notice"><div class="notice-row"><div class="info-icon">i</div><p>یک سرور انتخاب کنید، شماره واتساپ خود را وارد کنید و روی <strong>ایجاد کد جفت‌سازی</strong> بزنید تا کد ۸ رقمی دریافت کنید. / Select a server, enter your WhatsApp number, then request your 8-digit pairing code.</p></div>
-   <button class="guide-toggle" id="guideToggle" type="button">نمایش دستورالعمل‌ها / SHOW INSTRUCTIONS　⌄</button>
+  <div class="notice"><div class="notice-row"><div class="info-icon">i</div><p>یک سرور انتخاب کنید، شماره واتساپ خود را وارد کنید و روی «ایجاد کد جفت‌سازی» کلیک کنید تا کد جفت‌سازی ۸ رقمی خود را دریافت کنید.</p></div>
+   <button class="guide-toggle" id="guideToggle" type="button">نمایش دستورالعمل‌ها</button>
    <div class="guide-extra" id="guideExtra">۱. واتساپ را باز کنید. / Open WhatsApp.<br>۲. دستگاه‌های متصل را انتخاب کنید. / Open Linked Devices.<br>۳. اتصال با شماره تلفن را بزنید. / Choose Link with phone number.<br>۴. کد ۸ رقمی را وارد کنید. / Enter the 8-digit code.</div>
   </div>
   <div class="pair-grid">
    <section class="form-card"><h3>اتصال حساب واتساپ | LINK WHATSAPP</h3>
-    <label class="field-label" for="phone">شماره واتساپ / WHATSAPP NUMBER</label>
+    <label class="field-label" for="phone">شماره واتساپ</label>
     <input class="phone" id="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="15" placeholder="93700123456">
     <p class="hint">کد کشور را وارد کنید؛ بدون + و فاصله. / Include country code, digits only.</p>
     <button class="primary" id="generate" type="button">ایجاد کد جفت‌سازی / GET PAIRING CODE</button>
